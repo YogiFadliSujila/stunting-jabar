@@ -1,0 +1,146 @@
+@import "tailwindcss";
+
+@theme {
+  --breakpoint-2xl: 96rem;
+  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --color-paper: #f7f3ea;
+  --color-paper-deep: #efe7d8;
+  --color-ink: #182c2b;
+  --color-ink-soft: #40504d;
+  --color-muted: #6d7268;
+  --color-line: #ddd4c5;
+  --color-line-soft: #e9e2d6;
+  --color-teal: #0f6b66;
+  --color-teal-soft: #d8e8e4;
+  --color-amber: #b4731f;
+  --color-amber-soft: #f3e1c3;
+  --color-coral: #b84a2f;
+  --color-coral-soft: #f2d8cf;
+  --color-crimson: #8f2430;
+  --color-crimson-soft: #eed3d5;
+  --color-sage: #77836b;
+  --color-sage-soft: #e1e6da;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-line);
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--color-paper);
+    background-image:
+      radial-gradient(circle at 8% -10%, rgba(15, 107, 102, 0.08), transparent 36rem),
+      radial-gradient(circle at 92% 4%, rgba(184, 74, 47, 0.07), transparent 32rem),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.25), transparent 24rem);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-feature-settings: "cv11", "ss01";
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: var(--color-teal);
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-teal);
+    outline-offset: 3px;
+  }
+
+  button,
+  select,
+  input {
+    font: inherit;
+  }
+}
+
+@layer components {
+  .card {
+    border: 1px solid var(--color-line-soft);
+    border-radius: 1rem;
+    background: #ffffff;
+    box-shadow: 0 1px 2px rgba(24, 44, 43, 0.04);
+  }
+
+  .card-quiet {
+    border: 1px solid var(--color-line-soft);
+    border-radius: 1rem;
+    background: rgba(255, 255, 255, 0.35);
+  }
+
+  .eyebrow {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  .tnum {
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  .hide-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .hide-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .chart-caption {
+    font-size: 0.7rem;
+    line-height: 1.5;
+    color: var(--color-muted);
+  }
+
+  .map-shell {
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.28), transparent 65%),
+      repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(24, 44, 43, 0.025) 28px),
+      repeating-linear-gradient(90deg, transparent, transparent 27px, rgba(24, 44, 43, 0.025) 28px);
+    border-radius: 1rem;
+  }
+
+  .prose-note {
+    font-size: 0.82rem;
+    line-height: 1.65;
+    color: var(--color-ink-soft);
+  }
+
+  .insight-strip {
+    background:
+      linear-gradient(90deg, rgba(247, 243, 234, 0.9), rgba(255, 255, 255, 0.55));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

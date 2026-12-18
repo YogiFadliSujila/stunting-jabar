@@ -1,0 +1,9 @@
+﻿variabel,nama_indikator,n_utama,rho_utama_2019_2024,p_utama,n_2022_2024,rho_2022_2024,p_2022_2024,n_mentah,rho_mentah_2019_2024,p_mentah,selisih_utama_vs_mentah
+bblr_persen,BBLR (%),153,0.2165,0.0072,73,0.3484,0.0025,162,0.2164,0.0057,0.0001
+balita_kurang_gizi_bbu,Balita kurang gizi BB/U,162,0.2066,0.0084,81,0.3613,0.0009,162,0.2203,0.0049,-0.0137
+nakes_gizi,Tenaga kesehatan gizi,161,-0.1827,0.0203,81,-0.1212,0.2813,162,-0.1961,0.0124,0.0134
+diare_balita,Kasus diare balita,162,-0.1213,0.124,81,-0.1357,0.2271,162,-0.1213,0.124,0.0
+sanitasi_layak_persen,Sanitasi layak (%),159,-0.1101,0.1672,81,0.0216,0.8481,162,-0.098,0.2148,-0.0121
+imd_persen,IMD (%),161,-0.0889,0.2619,81,-0.0162,0.8861,162,-0.0754,0.34,-0.0135
+posyandu_aktif_rasio,Rasio posyandu aktif,158,-0.0477,0.5516,81,-0.0804,0.4755,162,-0.0618,0.4346,0.0141
+asi_eksklusif_persen,ASI eksklusif (%),159,-0.0378,0.6366,80,0.0439,0.699,162,-0.0422,0.5935,0.0045

@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pipeline-and-api:
+    name: Python pipeline, ETL dry-run, API tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt -r services/api/requirements.txt pytest
+      - name: Wrangling + EDA + snapshot dashboard
+        run: |
+          python src/wrangling.py
+          python src/eda.py
+          python src/build_dashboard_data.py
+      - name: Validate Supabase loader (dry-run)
+        run: python etl/load_supabase.py --dry-run
+      - name: API tests
+        run: python -m pytest services/api/tests -q
+
+  web:
+    name: Frontend unit test, build, E2E
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Unit tests (Vitest)
+        run: npm test
+      - name: Typecheck + production build
+        run: npm run build
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+      - name: E2E tests
+        run: npm run test:e2e

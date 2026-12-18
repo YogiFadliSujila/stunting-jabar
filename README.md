@@ -1,0 +1,140 @@
+# Dashboard Stunting Balita Jawa Barat
+
+Mata Kuliah **Visualisasi Data** · **Kelompok 4**  
+Yogi Fadli · Sujila Fadhli · Fadil Yoga · Gifa Giyala · Lila Jidala  
+Dosen Pengampu: **Irfan Fadil**
+
+Dashboard eksploratif untuk memantau prevalensi stunting, beban absolut, prioritas wilayah, determinan, dan kualitas data stunting balita di 27 kabupaten/kota Jawa Barat. Tampilan diadopsi dari UI referensi `contoh-UI` (gaya editorial krem–teal, mode dashboard ringkas dan laporan panjang, ECharts) dengan **12 dataset** proyek dan **narasi insight dinamis di setiap chart**.
+
+## Struktur repositori
+
+```text
+apps/web/                 Frontend React + Vite + TypeScript + Tailwind v4 + ECharts
+  src/components/         Chart, kartu KPI, peta, drawer, panel kualitas, metodologi
+  src/lib/                metrics, storytelling (insight), stats, colors, API client
+  src/data/dashboard.json Snapshot bundel untuk fallback instan
+  public/data/            Snapshot JSON publik (dashboard.json, quality-report.json)
+  public/geo/             GeoJSON 27 kab/kota (geoBoundaries, disederhanakan)
+  e2e/                    Tes Playwright
+services/api/             Backend FastAPI untuk Vercel (baca-saja)
+supabase/migrations/      Skema snapshot berversi + RPC + RLS
+etl/load_supabase.py      Upload snapshot + CSV mentah ke Supabase & aktivasi atomik
+src/                      Pipeline data Python (wrangling, EDA, builder snapshot)
+data/raw/                 12 dataset yang dianalisis
+data/excluded/            10 dataset yang dieliminasi
+data/processed/           tidy_long, panel, metadata, log anomali, centroid
+data/geo/                 GeoJSON sumber & catatan lisensi
+notebooks/, reports/      Notebook & laporan EDA offline
+.github/workflows/        CI dan ETL ke Supabase
+contoh-UI/                UI referensi (tidak dipakai runtime)
+```
+
+## Menjalankan frontend (lokal)
+
+```powershell
+cd apps/web
+npm install
+npm run dev
+```
+
+Buka `http://127.0.0.1:5173`. Perilaku sumber data:
+
+- **Pengembangan (`npm run dev`):** default memakai snapshot JSON lokal agar tidak ada request API yang gagal. Untuk terhubung ke FastAPI lokal (`uvicorn` di port 8000), jalankan `VITE_USE_API=true npm run dev` (Vite mem-proxy `/api` ke `127.0.0.1:8000`); badge footer berubah menjadi **Data API**.
+- **Produksi (`npm run build` di Vercel):** frontend memanggil `/api/v1/dashboard` (rewrite ke `stunting-api`) dan otomatis fallback ke snapshot JSON bila API gagal.
+- Tidak ada kunci Supabase di frontend.
+
+Perintah lain:
+
+```powershell
+npm test            # unit test Vitest (statistik + storytelling + KPI)
+npm run build       # typecheck + build produksi ke apps/web/dist
+npm run test:e2e    # Playwright E2E (menjalankan dev server port 4173)
+```
+
+## Backend API Python (FastAPI)
+
+```powershell
+cd services/api
+pip install -r requirements.txt
+python -m uvicorn app.main:app --reload --port 8000
+```
+
+- Dokumentasi interaktif: `http://127.0.0.1:8000/api/docs`
+- Endpoint: `GET /api/v1/health`, `/api/v1/dashboard`, `/api/v1/meta`, `/api/v1/quality`, `/api/v1/regions/{kode}`
+- Jika `SUPABASE_URL` + `SUPABASE_ANON_KEY` di-set, API memanggil RPC `get_dashboard()`. Jika gagal/tidak di-set, API memakai snapshot lokal `services/api/data/dashboard.json`.
+- Tes: `python -m pytest services/api/tests -q`
+
+## Pipeline data & snapshot
+
+```powershell
+python src/wrangling.py          # data/processed/*
+python src/eda.py                # reports/tables + reports/figures
+python src/build_geo.py          # public/geo/jabar-kabkota.geojson + centroid (butuh internet)
+python src/build_dashboard_data.py  # snapshot dashboard.json untuk web & API
+```
+
+`build_dashboard_data.py` menulis snapshot ke:
+
+- `apps/web/public/data/dashboard.json` (+ `quality-report.json`)
+- `apps/web/src/data/dashboard.json` (fallback bundel)
+- `services/api/data/dashboard.json` (+ `quality-report.json`)
+
+Snapshot berisi `meta`, 27 `regions` (dengan centroid), 324 `records` (27 × 2014–2025), `province` (12 tahun), `quality` (12 dataset, 9 jenis flag/122 baris, catatan tahun, panel 2025), dan `correlations` (Spearman utama, 2022–2024, mentah, per tahun, lag).
+
+## Supabase (project baru, region Singapura)
+
+1. Buat project Supabase region `ap-southeast-1` (Singapore).
+2. Jalankan migrasi `supabase/migrations/0001_dashboard_snapshots.sql` (via `supabase db push` atau SQL Editor). Migrasi membuat tabel `dashboard_snapshots`, RLS tertutup untuk `anon`, RPC `get_dashboard()`, `activate_dashboard()`, dan bucket privat `dashboard-raw`.
+3. Isi secrets GitHub Actions: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`.
+4. Jalankan ETL: `python etl/load_supabase.py` (atau workflow **ETL Snapshot to Supabase**). Uji lokal tanpa jaringan: `python etl/load_supabase.py --dry-run`.
+5. Isi environment Vercel API: `SUPABASE_URL`, `SUPABASE_ANON_KEY` (publishable key), opsional `ALLOWED_ORIGINS`.
+
+`service_role` hanya dipakai ETL/GitHub Actions, tidak pernah di Vercel API atau frontend.
+
+## Deploy Vercel (dua project)
+
+| Project | Root directory | Konfigurasi |
+|---|---|---|
+| `stunting-web` | `apps/web` | Framework Vite; `vercel.json` me-rewrite `/api/*` ke API; cache header untuk `/geo/*` dan `/data/*` |
+| `stunting-api` | `services/api` | FastAPI Python Function `api/index.py`; `.python-version` 3.12; `vercel.json` maxDuration 10 detik |
+
+Langkah:
+
+1. Push repo ke GitHub.
+2. Import repo ke Vercel dua kali dengan root directory di atas.
+3. Ganti domain tujuan rewrite di `apps/web/vercel.json` (`https://stunting-api.vercel.app/api/:path*`) sesuai domain project API Anda.
+4. Set region fungsi Vercel ke **Singapore (`sin1`)** untuk API, dan environment variable API.
+5. Deploy. Preview frontend dapat memakai API production (baca-saja) atau API preview.
+
+Workflow CI (`.github/workflows/ci.yml`) menjalankan pipeline Python, dry-run ETL, tes API, unit test frontend, build, dan E2E. Workflow ETL (`.github/workflows/etl.yml`) berjalan saat `workflow_dispatch` atau perubahan `data/raw/**.csv` di `main`.
+
+## Sorotan tampilan & analitik
+
+- **Dua mode tampilan:** Dashboard ringkas (default, 4 KPI + 8 chart + modal perbesar) dan Laporan lengkap (section 01–06 + tabel + metodologi). Tombol di kanan atas untuk berpindah.
+- **4 KPI final:** median prevalensi stunting (3,58% pada 2024; +0,18 poin vs 2023), total balita stunting (152.048; +14,6%), daerah prioritas (10 dari 27), rasio posyandu aktif (median 100,0%; +0,94 poin).
+- **8 chart dengan insight narasi dinamis:** peta sebaran (Prevalensi / Jumlah balita / Prioritas / Perubahan), peringkat wilayah, kuadran prioritas, tren stunting (persentase/jumlah), scatter determinan, perubahan prevalensi, heatmap profil faktor risiko, korelasi Spearman + sensitivitas. Insight dihitung ulang mengikuti filter tahun, tipe wilayah, wilayah terpilih, indikator, dan mode.
+- **Peta geospasial ECharts:** choropleth 27 kab/kota + mode prioritas dengan gelembung jumlah balita, tooltip lengkap, klik wilayah membuka drawer profil, legenda tetap 0–22%.
+- **Filter global:** tahun (2019–2024), tipe wilayah (Kabupaten/Kota), multi-pilih wilayah, reset.
+- **Kualitas data transparan:** panel cakupan nilai valid 2019–2025*, 122 baris flag, koreksi ×1000 4 nilai BB/U 2024, outlier, dan tahun 2025 dipisahkan (prevalensi belum tersedia; sanitasi 100%, posyandu aktif turun 81,6%, IMD 3 daerah turun >30 poin).
+- **Narasi bukan kausalitas:** korelasi dan insight selalu menegaskan asosiasi tingkat wilayah; indikator jumlah absolut diberi catatan ukuran wilayah.
+
+## Catatan data & lisensi
+
+- Indikator: **Open Data Jawa Barat** (12 dataset dipertahankan; 10 dataset dieliminasi dan dipindahkan ke `data/excluded/`; alasan di `data/processed/metadata_dataset.csv`).
+- Batas wilayah: **geoBoundaries gbOpen IDN ADM2 (2020)**, sumber BPS/WFP/OCHA, lisensi **CC BY 3.0 IGO**; detail di `data/geo/SUMBER_DAN_LISENSI.txt`.
+- Tiga seri `od_17107` hanya pembanding karena tumpang tindih dengan seri resmi stunting/BBU; tidak dipakai di chart utama.
+- Angka agregat provinsi adalah median/total 27 kab/kota, tidak terbobot; `od_17108` (balita ditimbang) dieliminasi sehingga tidak ada denominator populasi balita.
+
+## Laporan, pratinjau UI & notebook EDA
+
+- `reports/ui-preview/` — tangkapan layar dashboard ringkas, mode peta prioritas, laporan lengkap, drawer profil wilayah, dan tampilan seluler
+- `reports/ringkasan_eda.md` — laporan EDA lengkap
+- `notebooks/01_wrangling.ipynb`, `notebooks/02_eda.ipynb` — notebook sudah dieksekusi
+- `reports/figures/` (12 PNG), `reports/tables/` (15 CSV), `reports/validasi_wrangling.json`
+
+## Status verifikasi
+
+- Unit test frontend (Vitest): 20 tes lulus (statistik, Spearman/p-value, KPI, 10 kelompok narasi insight, profil wilayah).
+- E2E (Playwright): 5 skenario lulus (tampilan ringkas + insight, ganti mode peta & tahun, laporan + kualitas 2025 + drawer, filter wilayah, tampilan seluler tanpa overflow).
+- API (pytest): 4 tes lulus (health, envelope + ETag/304, meta/quality/region).
+- Build produksi frontend: lulus (`tsc --noEmit && vite build`); ETL loader lolos `--dry-run`.

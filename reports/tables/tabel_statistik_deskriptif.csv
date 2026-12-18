@@ -1,0 +1,11 @@
+﻿id_indikator,nama_indikator,n_valid,n_total,persen_valid,mean,std,median,q1,q3,min,max,skewness
+stunting_persen,Persentase balita stunting (%),162,162,100.0,6.949,4.219,6.415,3.482,9.165,1.28,21.67,0.823
+stunting_jumlah,Jumlah balita stunting,162,162,100.0,7245.272,6643.315,4845.5,2540.0,9641.5,425.0,34020.0,1.638
+balita_kurang_gizi_bbu,Balita kurang gizi BB/U,162,162,100.0,6267.111,4673.099,5401.5,2816.5,7990.5,161.0,21322.0,1.324
+bblr_persen,BBLR (%),153,162,94.4,3.218,1.543,3.1,2.2,4.3,0.33,7.1,0.221
+asi_eksklusif_persen,ASI eksklusif (%),159,162,98.1,70.84,11.587,72.39,63.8,78.905,33.81,100.0,-0.451
+imd_persen,IMD (%),161,162,99.4,85.847,8.995,86.8,81.92,91.29,43.62,100.0,-1.856
+sanitasi_layak_persen,Sanitasi layak (%),159,162,98.1,84.452,15.379,90.0,76.75,96.265,29.66,100.0,-1.307
+diare_balita,Kasus diare balita,162,162,100.0,9016.235,7540.413,6656.0,4531.75,10886.0,651.0,48589.0,2.101
+posyandu_aktif_rasio,Rasio posyandu aktif,158,162,97.5,0.864,0.194,0.958,0.801,1.0,0.027,1.0,-1.995
+nakes_gizi,Tenaga kesehatan gizi,161,162,99.4,92.627,56.741,73.0,55.0,111.0,14.0,311.0,1.49

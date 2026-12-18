@@ -1,0 +1,9 @@
+﻿variabel_pembanding,nama_indikator,n,rho,p_value,hubungan,kekuatan,signifikan_0_05
+bblr_persen,BBLR (%),153,0.2164745589906973,0.007196129508665432,positif,"lemah (0,2-<0,4)",True
+balita_kurang_gizi_bbu,Balita kurang gizi BB/U,162,0.20655535029044342,0.008360236952137997,positif,"lemah (0,2-<0,4)",True
+nakes_gizi,Tenaga kesehatan gizi,161,-0.1827444751433452,0.020326060148394474,negatif,"sangat lemah (<0,2)",True
+diare_balita,Kasus diare balita,162,-0.12133875565474783,0.12401927399869697,negatif,"sangat lemah (<0,2)",False
+sanitasi_layak_persen,Sanitasi layak (%),159,-0.11007177413043105,0.16721696070256045,negatif,"sangat lemah (<0,2)",False
+imd_persen,IMD (%),161,-0.08893654435077886,0.26190067728309574,negatif,"sangat lemah (<0,2)",False
+posyandu_aktif_rasio,Rasio posyandu aktif,158,-0.047715630602290574,0.5516075294309443,negatif,"sangat lemah (<0,2)",False
+asi_eksklusif_persen,ASI eksklusif (%),159,-0.037755902485453054,0.6365728383376523,negatif,"sangat lemah (<0,2)",False

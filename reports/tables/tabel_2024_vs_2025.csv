@@ -1,0 +1,13 @@
+﻿id_indikator,nama_indikator,agregasi,nilai_2024,n_valid_2024,nilai_2025_analisis,n_valid_2025,nilai_2025_mentah,n_mentah_2025,perubahan_analisis,perubahan_persen_analisis,status_2025,catatan
+stunting_jumlah,Jumlah balita stunting,total,152048.0,27,190241.0,27,190241.0,27,38193.0,25.119,tersedia (terpisah),Jumlah naik tajam; prevalensi 2025 belum tersedia.
+stunting_persen,Persentase balita stunting (%),median,3.58,27,,0,,0,,,tidak tersedia,Indikator persentase berhenti di 2024.
+balita_kurang_gizi_bbu,Balita kurang gizi BB/U,total,182833.0,27,168685.0,27,168685.0,27,-14148.0,-7.738,tersedia (terpisah),Empat nilai 2024 telah dikoreksi x1000.
+bblr_persen,BBLR (%),median,3.27,26,3.47,27,3.47,27,0.2,6.116,tersedia (terpisah),
+asi_eksklusif_persen,ASI eksklusif (%),median,80.36,27,87.55,27,87.55,27,7.19,8.947,tersedia (terpisah),
+imd_persen,IMD (%),median,87.27,27,94.755,24,94.55,27,,,sebagian di-flag,"3 daerah turun >30 poin dan dikosongkan (Cimahi, Bandung Barat, Kota Tasikmalaya); median 2025 dari 24 daerah valid."
+sanitasi_layak_persen,Sanitasi layak (%),median,95.78,27,,0,100.0,27,,,di-flag,27/27 daerah bernilai 100 pada 2025; indikasi placeholder/tidak wajar.
+diare_balita,Kasus diare balita,total,214458.0,27,192073.0,27,192073.0,27,-22385.0,-10.438,tersedia (terpisah),
+posyandu_aktif,Posyandu aktif,total,52226.0,27,,0,9590.0,27,,,di-flag,Total turun drastis; 5 daerah bernilai nol; semua nilai 2025 dikosongkan.
+posyandu_aktif_rasio,Rasio posyandu aktif,median,1.0,27,,0,0.116,27,,,di-flag,Rasio mentah 2025 turun drastis; semua nilai 2025 dikosongkan.
+posyandu_total,Total posyandu,total,53405.0,27,53764.0,27,53764.0,27,359.0,0.672,tersedia (terpisah),
+nakes_gizi,Tenaga kesehatan gizi,total,3036.0,27,3082.0,27,3082.0,27,46.0,1.515,tersedia (terpisah),

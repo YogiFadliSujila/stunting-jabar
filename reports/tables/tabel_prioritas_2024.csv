@@ -1,0 +1,28 @@
+﻿peringkat,kode_kabupaten_kota,nama_wilayah,jenis_wilayah,stunting_persen,stunting_jumlah,balita_kurang_gizi_bbu,bblr_persen,asi_eksklusif_persen,imd_persen,sanitasi_layak_persen,diare_balita,posyandu_aktif_rasio,nakes_gizi,kuadran,prioritas
+1,3278,Kota Tasikmalaya,Kota,17.08,7190.0,5393.0,4.07,74.66,85.07,34.56,5972.0,0.9989,81.0,Prioritas (tinggi-tinggi),True
+2,3274,Kota Cirebon,Kota,13.04,2218.0,2839.0,7.1,69.42,87.27,95.38,4853.0,1.0,80.0,"Prevalensi tinggi, beban rendah",False
+3,3205,Kabupaten Garut,Kabupaten,11.67,21806.0,14962.0,,84.93,85.1,91.34,11841.0,0.9989,109.0,Prioritas (tinggi-tinggi),True
+4,3206,Kabupaten Tasikmalaya,Kabupaten,9.2,9686.0,8370.0,4.38,82.3,59.73,75.62,6980.0,0.9144,82.0,Prioritas (tinggi-tinggi),True
+5,3202,Kabupaten Sukabumi,Kabupaten,8.98,17463.0,15372.0,4.98,81.35,82.44,100.0,12734.0,0.8983,99.0,Prioritas (tinggi-tinggi),True
+6,3204,Kabupaten Bandung,Kabupaten,8.87,21362.0,20684.0,2.97,77.66,97.39,96.79,10962.0,0.9637,148.0,Prioritas (tinggi-tinggi),True
+7,3273,Kota Bandung,Kota,8.85,8172.0,9169.0,2.28,82.33,98.18,69.46,5463.0,1.0,272.0,Prioritas (tinggi-tinggi),True
+8,3211,Kabupaten Sumedang,Kabupaten,7.32,5120.0,6849.0,4.72,80.36,90.95,98.99,6440.0,1.0,74.0,Prioritas (tinggi-tinggi),True
+9,3208,Kabupaten Kuningan,Kabupaten,6.08,4280.0,5449.0,6.82,76.75,77.95,96.34,5497.0,1.0,79.0,Prioritas (tinggi-tinggi),True
+10,3279,Kota Banjar,Kota,6.07,715.0,1632.0,4.77,75.88,84.65,99.11,1459.0,1.0,41.0,"Prevalensi tinggi, beban rendah",False
+11,3209,Kabupaten Cirebon,Kabupaten,5.93,8910.0,15379.0,3.35,74.88,80.54,96.24,17510.0,1.0,198.0,Prioritas (tinggi-tinggi),True
+12,3272,Kota Sukabumi,Kota,5.85,1183.0,1925.0,4.53,79.9,87.15,95.53,4100.0,1.0,43.0,"Prevalensi tinggi, beban rendah",False
+13,3217,Kabupaten Bandung Barat,Kabupaten,4.95,5827.0,8000.999999999999,2.37,78.64,97.51,94.91,8197.0,0.9697,82.0,Prioritas (tinggi-tinggi),True
+14,3276,Kota Depok,Kota,3.58,3377.0,5824.0,1.1,80.28,98.39,99.46,5197.0,0.8963,142.0,Rendah-rendah,False
+15,3210,Kabupaten Majalengka,Kabupaten,3.1,2449.0,5216.0,5.25,84.96,88.53,98.11,8287.0,1.0,87.0,Rendah-rendah,False
+16,3275,Kota Bekasi,Kota,2.89,3641.0,6237.0,1.07,84.48,100.0,99.62,7876.0,0.9629,228.0,Rendah-rendah,False
+17,3277,Kota Cimahi,Kota,2.76,810.0,2452.0,2.53,81.3,91.97,78.58,2213.0,1.0,51.0,Rendah-rendah,False
+18,3207,Kabupaten Ciamis,Kabupaten,2.52,1689.0,4421.0,6.29,81.7,90.81,95.16,5504.0,1.0,85.0,Rendah-rendah,False
+19,3203,Kabupaten Cianjur,Kabupaten,2.51,4254.0,5887.0,2.18,85.33,94.61,69.99,14169.0,0.9986,65.0,"Prevalensi rendah, beban tinggi",False
+20,3212,Kabupaten Indramayu,Kabupaten,2.49,2488.0,5410.0,3.19,62.85,91.01,97.96,5812.0,0.9996,85.0,Rendah-rendah,False
+21,3271,Kota Bogor,Kota,2.32,1588.0,1368.0,2.41,84.22,98.11,72.93,11496.0,1.0,108.0,Rendah-rendah,False
+22,3218,Kabupaten Pangandaran,Kabupaten,1.95,464.0,851.0,6.12,88.13,78.71,100.0,1956.0,1.0,51.0,Rendah-rendah,False
+23,3201,Kabupaten Bogor,Kabupaten,1.91,7722.0,12310.0,2.5,80.51,79.59,88.77,20140.0,0.9748,212.0,"Prevalensi rendah, beban tinggi",False
+24,3215,Kabupaten Karawang,Kabupaten,1.81,3095.0,5964.0,3.65,80.75,86.35,77.53,6956.0,1.0,170.0,Rendah-rendah,False
+25,3214,Kabupaten Purwakarta,Kabupaten,1.77,1199.0,2149.0,2.91,78.2,84.58,95.78,9138.0,0.9991,68.0,Rendah-rendah,False
+26,3216,Kabupaten Bekasi,Kabupaten,1.7,3948.0,5845.0,1.7,77.04,86.89,97.0,7502.0,0.9776,207.0,"Prevalensi rendah, beban tinggi",False
+27,3213,Kabupaten Subang,Kabupaten,1.6,1392.0,2875.0,1.74,79.93,91.28,100.0,6204.0,1.0,89.0,Rendah-rendah,False

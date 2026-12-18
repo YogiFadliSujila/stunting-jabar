@@ -1,0 +1,6 @@
+Sumber batas wilayah: geoBoundaries gbOpen IDN ADM2 (boundaryYearRepresented 2020).
+Sumber data: Badan Pusat Statistik (BPS), World Food Programme, OCHA ROAP.
+Lisensi: Creative Commons Attribution 3.0 IGO (CC BY 3.0 IGO).
+URL: https://www.geoboundaries.org/api/current/gbOpen/IDN/ADM2/
+27 fitur kabupaten/kota Jawa Barat dicocokkan berdasarkan nama; kode wilayah memakai kode BPS 4 digit.
+Geometri web disederhanakan dengan Shapely simplify (tolerance 0.0035 derajat).

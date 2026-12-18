@@ -1,0 +1,49 @@
+﻿tahun,id_indikator,nama_indikator,mode_agregasi,nilai,n_valid
+2019,bblr_persen,BBLR (%),median,3.0,27
+2020,bblr_persen,BBLR (%),median,2.8,27
+2021,bblr_persen,BBLR (%),median,2.65,26
+2022,bblr_persen,BBLR (%),median,3.11,27
+2023,bblr_persen,BBLR (%),median,3.93,20
+2024,bblr_persen,BBLR (%),median,3.27,26
+2019,asi_eksklusif_persen,ASI eksklusif (%),median,66.6,26
+2020,asi_eksklusif_persen,ASI eksklusif (%),median,69.865,26
+2021,asi_eksklusif_persen,ASI eksklusif (%),median,71.85,27
+2022,asi_eksklusif_persen,ASI eksklusif (%),median,72.11,27
+2023,asi_eksklusif_persen,ASI eksklusif (%),median,72.605,26
+2024,asi_eksklusif_persen,ASI eksklusif (%),median,80.36,27
+2019,imd_persen,IMD (%),median,85.84,27
+2020,imd_persen,IMD (%),median,85.23,26
+2021,imd_persen,IMD (%),median,85.0,27
+2022,imd_persen,IMD (%),median,88.48,27
+2023,imd_persen,IMD (%),median,86.8,27
+2024,imd_persen,IMD (%),median,87.27,27
+2019,sanitasi_layak_persen,Sanitasi layak (%),median,77.5,24
+2020,sanitasi_layak_persen,Sanitasi layak (%),median,83.9,27
+2021,sanitasi_layak_persen,Sanitasi layak (%),median,90.29,27
+2022,sanitasi_layak_persen,Sanitasi layak (%),median,92.59,27
+2023,sanitasi_layak_persen,Sanitasi layak (%),median,94.62,27
+2024,sanitasi_layak_persen,Sanitasi layak (%),median,95.78,27
+2019,posyandu_aktif_rasio,Rasio posyandu aktif,median,0.658,24
+2020,posyandu_aktif_rasio,Rasio posyandu aktif,median,1.0,27
+2021,posyandu_aktif_rasio,Rasio posyandu aktif,median,0.766,26
+2022,posyandu_aktif_rasio,Rasio posyandu aktif,median,0.8408,27
+2023,posyandu_aktif_rasio,Rasio posyandu aktif,median,0.9906,27
+2024,posyandu_aktif_rasio,Rasio posyandu aktif,median,1.0,27
+2019,nakes_gizi,Tenaga kesehatan gizi,sum,2043.0,27
+2020,nakes_gizi,Tenaga kesehatan gizi,sum,2469.0,27
+2021,nakes_gizi,Tenaga kesehatan gizi,sum,2058.0,26
+2022,nakes_gizi,Tenaga kesehatan gizi,sum,2725.0,27
+2023,nakes_gizi,Tenaga kesehatan gizi,sum,2582.0,27
+2024,nakes_gizi,Tenaga kesehatan gizi,sum,3036.0,27
+2019,balita_kurang_gizi_bbu,Balita kurang gizi BB/U,sum,166195.0,27
+2020,balita_kurang_gizi_bbu,Balita kurang gizi BB/U,sum,170807.0,27
+2021,balita_kurang_gizi_bbu,Balita kurang gizi BB/U,sum,159941.0,27
+2022,balita_kurang_gizi_bbu,Balita kurang gizi BB/U,sum,177689.0,27
+2023,balita_kurang_gizi_bbu,Balita kurang gizi BB/U,sum,157807.0,27
+2024,balita_kurang_gizi_bbu,Balita kurang gizi BB/U,sum,182833.0,27
+2019,diare_balita,Kasus diare balita,sum,384750.0,27
+2020,diare_balita,Kasus diare balita,sum,258431.0,27
+2021,diare_balita,Kasus diare balita,sum,175823.0,27
+2022,diare_balita,Kasus diare balita,sum,194953.0,27
+2023,diare_balita,Kasus diare balita,sum,232215.0,27
+2024,diare_balita,Kasus diare balita,sum,214458.0,27

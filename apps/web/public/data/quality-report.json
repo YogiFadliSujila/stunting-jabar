@@ -1,0 +1,866 @@
+{
+ "generatedAt": "2026-12-18T11:50:37.416303+00:00",
+ "datasets": [
+  {
+   "id": "ds_01",
+   "label": "Jumlah balita stunting",
+   "institution": "Open Data Jawa Barat",
+   "role": "Inti stunting & status gizi",
+   "file": "jumlah_balita_stunting_berdasarkan_kabupaten_kota_di.csv",
+   "years": [
+    2014,
+    2025
+   ],
+   "rows": 324,
+   "regionsPerYear": {
+    "2014": 27,
+    "2015": 27,
+    "2016": 27,
+    "2017": 27,
+    "2018": 27,
+    "2019": 27,
+    "2020": 27,
+    "2021": 27,
+    "2022": 27,
+    "2023": 27,
+    "2024": 27,
+    "2025": 27
+   },
+   "missingValues": 0,
+   "duplicates": 0
+  },
+  {
+   "id": "ds_02",
+   "label": "Persentase balita stunting",
+   "institution": "Open Data Jawa Barat",
+   "role": "Inti stunting & status gizi",
+   "file": "od_17148_persentase_balita_stunting__kabupatenkota_v3.csv",
+   "years": [
+    2014,
+    2024
+   ],
+   "rows": 297,
+   "regionsPerYear": {
+    "2014": 27,
+    "2015": 27,
+    "2016": 27,
+    "2017": 27,
+    "2018": 27,
+    "2019": 27,
+    "2020": 27,
+    "2021": 27,
+    "2022": 27,
+    "2023": 27,
+    "2024": 27
+   },
+   "missingValues": 0,
+   "duplicates": 0
+  },
+  {
+   "id": "ds_03",
+   "label": "Balita pendek/kurus/gizi kurang",
+   "institution": "Open Data Jawa Barat",
+   "role": "Inti stunting & status gizi",
+   "file": "od_17107_jml_balita__kategori_balita_gizi_buruk_v5.csv",
+   "years": [
+    2019,
+    2024
+   ],
+   "rows": 486,
+   "regionsPerYear": {
+    "2019": 27,
+    "2020": 27,
+    "2021": 27,
+    "2022": 27,
+    "2023": 27,
+    "2024": 27
+   },
+   "missingValues": 0,
+   "duplicates": 0
+  },
+  {
+   "id": "ds_04",
+   "label": "Balita kurang gizi indeks BB/U",
+   "institution": "Open Data Jawa Barat",
+   "role": "Inti stunting & status gizi",
+   "file": "od_17474_jml_balita_kurang_gizi_dengan_indeks_bbu_brdsrkn_k_v1.csv",
+   "years": [
+    2019,
+    2025
+   ],
+   "rows": 189,
+   "regionsPerYear": {
+    "2019": 27,
+    "2020": 27,
+    "2021": 27,
+    "2022": 27,
+    "2023": 27,
+    "2024": 27,
+    "2025": 27
+   },
+   "missingValues": 0,
+   "duplicates": 0
+  },
+  {
+   "id": "ds_05",
+   "label": "Persentase BBLR",
+   "institution": "Open Data Jawa Barat",
+   "role": "Determinan langsung",
+   "file": "od_17554_persentase_bayi_berat_badan_lahir_rendah_bblr_brds_v2.csv",
+   "years": [
+    2019,
+    2025
+   ],
+   "rows": 189,
+   "regionsPerYear": {
+    "2019": 27,
+    "2020": 27,
+    "2021": 27,
+    "2022": 27,
+    "2023": 27,
+    "2024": 27,
+    "2025": 27
+   },
+   "missingValues": 0,
+   "duplicates": 0
+  },
+  {
+   "id": "ds_06",
+   "label": "Persentase ASI eksklusif",
+   "institution": "Open Data Jawa Barat",
+   "role": "Determinan langsung",
+   "file": "od_17369_persentase_pemberian_air_susu_ibu_asi_eksklusif_pa_v3.csv",
+   "years": [
+    2018,
+    2025
+   ],
+   "rows": 216,
+   "regionsPerYear": {
+    "2018": 27,
+    "2019": 27,
+    "2020": 27,
+    "2021": 27,
+    "2022": 27,
+    "2023": 27,
+    "2024": 27,
+    "2025": 27
+   },
+   "missingValues": 0,
+   "duplicates": 0
+  },
+  {
+   "id": "ds_07",
+   "label": "Persentase IMD",
+   "institution": "Open Data Jawa Barat",
+   "role": "Determinan langsung",
+   "file": "od_17558_persentase_bayi_menerima_inisiasi_menyusui_dini_im_v3.csv",
+   "years": [
+    2019,
+    2025
+   ],
+   "rows": 189,
+   "regionsPerYear": {
+    "2019": 27,
+    "2020": 27,
+    "2021": 27,
+    "2022": 27,
+    "2023": 27,
+    "2024": 27,
+    "2025": 27
+   },
+   "missingValues": 0,
+   "duplicates": 0
+  },
+  {
+   "id": "ds_08",
+   "label": "Persentase sanitasi layak",
+   "institution": "Open Data Jawa Barat",
+   "role": "Determinan langsung",
+   "file": "od_17398_persentase_keluarga_dengan_akses_sanitasi_layak_ja_v1.csv",
+   "years": [
+    2014,
+    2025
+   ],
+   "rows": 324,
+   "regionsPerYear": {
+    "2014": 27,
+    "2015": 27,
+    "2016": 27,
+    "2017": 27,
+    "2018": 27,
+    "2019": 27,
+    "2020": 27,
+    "2021": 27,
+    "2022": 27,
+    "2023": 27,
+    "2024": 27,
+    "2025": 27
+   },
+   "missingValues": 0,
+   "duplicates": 0
+  },
+  {
+   "id": "ds_09",
+   "label": "Jumlah kasus diare balita dilayani",
+   "institution": "Open Data Jawa Barat",
+   "role": "Determinan langsung",
+   "file": "od_17577_jml_kasus_diare_pada_balita_dilayani_brdsrkn_kabup_v1.csv",
+   "years": [
+    2019,
+    2025
+   ],
+   "rows": 189,
+   "regionsPerYear": {
+    "2019": 27,
+    "2020": 27,
+    "2021": 27,
+    "2022": 27,
+    "2023": 27,
+    "2024": 27,
+    "2025": 27
+   },
+   "missingValues": 0,
+   "duplicates": 0
+  },
+  {
+   "id": "ds_10",
+   "label": "Jumlah posyandu aktif",
+   "institution": "Open Data Jawa Barat",
+   "role": "Layanan & kapasitas gizi",
+   "file": "od_17390_jumlah_posyandu_aktif_berdasarkan_kabupatenkota_v3.csv",
+   "years": [
+    2019,
+    2025
+   ],
+   "rows": 189,
+   "regionsPerYear": {
+    "2019": 27,
+    "2020": 27,
+    "2021": 27,
+    "2022": 27,
+    "2023": 27,
+    "2024": 27,
+    "2025": 27
+   },
+   "missingValues": 0,
+   "duplicates": 0
+  },
+  {
+   "id": "ds_11",
+   "label": "Jumlah posyandu",
+   "institution": "Open Data Jawa Barat",
+   "role": "Layanan & kapasitas gizi",
+   "file": "od_18539_jml_pos_pelayanan_terpadu_posyandu_brdsrkn_kabupat_v1.csv",
+   "years": [
+    2016,
+    2025
+   ],
+   "rows": 270,
+   "regionsPerYear": {
+    "2016": 27,
+    "2017": 27,
+    "2018": 27,
+    "2019": 27,
+    "2020": 27,
+    "2021": 27,
+    "2022": 27,
+    "2023": 27,
+    "2024": 27,
+    "2025": 27
+   },
+   "missingValues": 0,
+   "duplicates": 0
+  },
+  {
+   "id": "ds_12",
+   "label": "Jumlah tenaga kesehatan gizi",
+   "institution": "Open Data Jawa Barat",
+   "role": "Layanan & kapasitas gizi",
+   "file": "17167_jumlah_tenaga_kesehatan_gizi_berdasarkan_kabupa.csv",
+   "years": [
+    2016,
+    2025
+   ],
+   "rows": 270,
+   "regionsPerYear": {
+    "2016": 27,
+    "2017": 27,
+    "2018": 27,
+    "2019": 27,
+    "2020": 27,
+    "2021": 27,
+    "2022": 27,
+    "2023": 27,
+    "2024": 27,
+    "2025": 27
+   },
+   "missingValues": 0,
+   "duplicates": 0
+  }
+ ],
+ "flags": [
+  {
+   "code": "tidak_dapat_dibandingkan_2025",
+   "label": "Data 2025 tidak dapat dibandingkan",
+   "count": 54,
+   "years": {
+    "2025": 54
+   },
+   "examples": [
+    "Kabupaten Bogor (2025)",
+    "Kabupaten Sukabumi (2025)",
+    "Kabupaten Cianjur (2025)"
+   ]
+  },
+  {
+   "code": "konstan_2025_tidak_wajar",
+   "label": "Data 2025 konstan 100% (tidak wajar)",
+   "count": 27,
+   "years": {
+    "2025": 27
+   },
+   "examples": [
+    "Kabupaten Bogor (2025)",
+    "Kabupaten Sukabumi (2025)",
+    "Kabupaten Cianjur (2025)"
+   ]
+  },
+  {
+   "code": "nol_mencurigakan",
+   "label": "Nilai nol mencurigakan",
+   "count": 21,
+   "years": {
+    "2014": 4,
+    "2018": 5,
+    "2019": 3,
+    "2021": 1,
+    "2023": 7,
+    "2024": 1
+   },
+   "examples": [
+    "Kabupaten Kuningan (2018)",
+    "Kabupaten Cianjur (2023)",
+    "Kabupaten Tasikmalaya (2023)"
+   ]
+  },
+  {
+   "code": "persentase_di_luar_rentang",
+   "label": "Persentase di luar 0–100%",
+   "count": 7,
+   "years": {
+    "2018": 1,
+    "2019": 3,
+    "2020": 2,
+    "2023": 1
+   },
+   "examples": [
+    "Kabupaten Tasikmalaya (2018)",
+    "Kota Cirebon (2019)",
+    "Kabupaten Majalengka (2020)"
+   ]
+  },
+  {
+   "code": "desimal_bergeser_dikoreksi_x1000",
+   "label": "Nilai desimal bergeser (dikoreksi ×1000)",
+   "count": 4,
+   "years": {
+    "2024": 4
+   },
+   "examples": [
+    "Kabupaten Garut (2024)",
+    "Kabupaten Karawang (2024)",
+    "Kabupaten Bekasi (2024)"
+   ]
+  },
+  {
+   "code": "komponen_tidak_valid",
+   "label": "Komponen rasio tidak valid",
+   "count": 3,
+   "years": {
+    "2019": 3
+   },
+   "examples": [
+    "Kabupaten Sukabumi (2019)",
+    "Kabupaten Cirebon (2019)",
+    "Kota Cirebon (2019)"
+   ]
+  },
+  {
+   "code": "penurunan_drastis_2025",
+   "label": "Penurunan drastis 2025",
+   "count": 3,
+   "years": {
+    "2025": 3
+   },
+   "examples": [
+    "Kabupaten Bandung Barat (2025)",
+    "Kota Cimahi (2025)",
+    "Kota Tasikmalaya (2025)"
+   ]
+  },
+  {
+   "code": "outlier_ekstrem",
+   "label": "Outlier ekstrem",
+   "count": 2,
+   "years": {
+    "2019": 1,
+    "2021": 1
+   },
+   "examples": [
+    "Kota Banjar (2021)",
+    "Kabupaten Cirebon (2019)"
+   ]
+  },
+  {
+   "code": "rasio_tidak_valid",
+   "label": "Rasio posyandu >100% (tidak valid)",
+   "count": 1,
+   "years": {
+    "2021": 1
+   },
+   "examples": [
+    "Kabupaten Kuningan (2021)"
+   ]
+  }
+ ],
+ "yearCoverage": [
+  {
+   "key": "stuntingPrevalence",
+   "label": "Prevalensi stunting",
+   "years": [
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "regionCoverage": {
+    "2019": 27,
+    "2020": 27,
+    "2021": 27,
+    "2022": 27,
+    "2023": 27,
+    "2024": 27,
+    "2025": 0
+   }
+  },
+  {
+   "key": "stuntingCount",
+   "label": "Jumlah balita stunting",
+   "years": [
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "regionCoverage": {
+    "2019": 27,
+    "2020": 27,
+    "2021": 27,
+    "2022": 27,
+    "2023": 27,
+    "2024": 27,
+    "2025": 27
+   }
+  },
+  {
+   "key": "underweightBBU",
+   "label": "Balita kurang gizi BB/U",
+   "years": [
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "regionCoverage": {
+    "2019": 27,
+    "2020": 27,
+    "2021": 27,
+    "2022": 27,
+    "2023": 27,
+    "2024": 27,
+    "2025": 27
+   }
+  },
+  {
+   "key": "bblr",
+   "label": "BBLR",
+   "years": [
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "regionCoverage": {
+    "2019": 27,
+    "2020": 27,
+    "2021": 26,
+    "2022": 27,
+    "2023": 20,
+    "2024": 26,
+    "2025": 27
+   }
+  },
+  {
+   "key": "asi",
+   "label": "ASI eksklusif",
+   "years": [
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "regionCoverage": {
+    "2019": 26,
+    "2020": 26,
+    "2021": 27,
+    "2022": 27,
+    "2023": 26,
+    "2024": 27,
+    "2025": 27
+   }
+  },
+  {
+   "key": "imd",
+   "label": "IMD",
+   "years": [
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "regionCoverage": {
+    "2019": 27,
+    "2020": 26,
+    "2021": 27,
+    "2022": 27,
+    "2023": 27,
+    "2024": 27,
+    "2025": 24
+   }
+  },
+  {
+   "key": "sanitasi",
+   "label": "Sanitasi layak",
+   "years": [
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "regionCoverage": {
+    "2019": 24,
+    "2020": 27,
+    "2021": 27,
+    "2022": 27,
+    "2023": 27,
+    "2024": 27,
+    "2025": 0
+   }
+  },
+  {
+   "key": "diarrheaCases",
+   "label": "Kasus diare balita",
+   "years": [
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "regionCoverage": {
+    "2019": 27,
+    "2020": 27,
+    "2021": 27,
+    "2022": 27,
+    "2023": 27,
+    "2024": 27,
+    "2025": 27
+   }
+  },
+  {
+   "key": "posyanduActiveRatio",
+   "label": "Rasio posyandu aktif",
+   "years": [
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "regionCoverage": {
+    "2019": 24,
+    "2020": 27,
+    "2021": 26,
+    "2022": 27,
+    "2023": 27,
+    "2024": 27,
+    "2025": 0
+   }
+  },
+  {
+   "key": "nakesGizi",
+   "label": "Tenaga kesehatan gizi",
+   "years": [
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+   ],
+   "regionCoverage": {
+    "2019": 27,
+    "2020": 27,
+    "2021": 26,
+    "2022": 27,
+    "2023": 27,
+    "2024": 27,
+    "2025": 27
+   }
+  }
+ ],
+ "yearNotes": [
+  {
+   "year": 2019,
+   "title": "Anomali sanitasi dan posyandu",
+   "body": "Tiga nilai sanitasi di-flag: Garut 0%, Kota Sukabumi 152%, dan Kota Depok 173%. Posyandu aktif Kabupaten Sukabumi dan Kota Cirebon bernilai 0, dan total posyandu Kabupaten Cirebon tercatat 3 unit sehingga rasionya tidak dihitung."
+  },
+  {
+   "year": 2020,
+   "title": "Lonjakan prevalensi 2020",
+   "body": "Median prevalensi naik ke 10,23% (dari 7,60% pada 2019) dan total balita stunting 276.069; kemungkinan dipengaruhi gangguan pelaporan masa pandemi. IMD Ciamis (113,22%) di-flag."
+  },
+  {
+   "year": 2021,
+   "title": "Titik terendah dan anomali BBLR",
+   "body": "Median prevalensi turun ke 5,90%. BBLR Kota Banjar (21%) dan rasio posyandu Kabupaten Kuningan (1.346 aktif dari 1.136 total) di-flag sehingga dikeluarkan dari analisis."
+  },
+  {
+   "year": 2024,
+   "title": "Pembalikan arah dan koreksi data",
+   "body": "Total balita stunting naik 14,6% menjadi 152.048 dan median prevalensi naik tipis ke 3,58%. Empat nilai balita kurang gizi BB/U (Garut, Karawang, Bekasi, Bandung Barat) yang bergeser desimal dikoreksi ×1000 dan tetap ditandai."
+  },
+  {
+   "year": 2025,
+   "title": "Tahun 2025 ditampilkan terpisah",
+   "body": "Prevalensi 2025 belum tersedia. Sanitasi tercatat 100% di 27 daerah, posyandu aktif turun 81,6%, dan IMD tiga daerah turun >30 poin—semuanya di-flag. Jumlah stunting naik 25,1% dan belum dapat dimaknai sebagai kenaikan prevalensi."
+  }
+ ],
+ "caveats": [
+  "Hanya 27 kab/kota per tahun; korelasi tingkat wilayah tidak stabil dan bukan hubungan sebab-akibat.",
+  "Data agregat wilayah tidak dapat disimpulkan ke tingkat individu (ecological fallacy).",
+  "Jumlah balita stunting, balita kurang gizi BB/U, kasus diare, dan tenaga gizi adalah jumlah absolut yang dipengaruhi ukuran wilayah; tidak tersedia denominator populasi balita setelah dataset balita ditimbang dieliminasi.",
+  "Tiga seri od_17107 (balita pendek, kurus, gizi kurang) tidak dipakai sebagai indikator independen karena tumpang tindih dengan seri lain; dashboard memakai seri resmi stunting dan BB/U.",
+  "Tahun 2025 dipisahkan dari panel utama 2019–2024; prevalensi 2025 belum tersedia dan beberapa indikator 2025 di-flag.",
+  "Empat nilai balita kurang gizi BB/U 2024 dikoreksi ×1000 dari nilai mentah yang bergeser desimal; nilai mentah tetap tercatat di log_anomali.",
+  "Rasio posyandu aktif 2025 dan sanitasi 2025 dikosongkan dari nilai analisis, sehingga tidak dapat dibandingkan dengan 2019–2024."
+ ],
+ "year2025": [
+  {
+   "id": "stunting_jumlah",
+   "label": "Jumlah balita stunting",
+   "aggregation": "total",
+   "value2024": 152048.0,
+   "nValid2024": 27,
+   "value2025Analysis": 190241.0,
+   "nValid2025": 27,
+   "value2025Raw": 190241.0,
+   "nRaw2025": 27,
+   "change": 38193.0,
+   "changePct": 25.12,
+   "status": "tersedia (terpisah)",
+   "note": "Jumlah naik tajam; prevalensi 2025 belum tersedia."
+  },
+  {
+   "id": "stunting_persen",
+   "label": "Persentase balita stunting (%)",
+   "aggregation": "median",
+   "value2024": 3.58,
+   "nValid2024": 27,
+   "value2025Analysis": null,
+   "nValid2025": 0,
+   "value2025Raw": null,
+   "nRaw2025": 0,
+   "change": null,
+   "changePct": null,
+   "status": "tidak tersedia",
+   "note": "Indikator persentase berhenti di 2024."
+  },
+  {
+   "id": "balita_kurang_gizi_bbu",
+   "label": "Balita kurang gizi BB/U",
+   "aggregation": "total",
+   "value2024": 182833.0,
+   "nValid2024": 27,
+   "value2025Analysis": 168685.0,
+   "nValid2025": 27,
+   "value2025Raw": 168685.0,
+   "nRaw2025": 27,
+   "change": -14148.0,
+   "changePct": -7.74,
+   "status": "tersedia (terpisah)",
+   "note": "Empat nilai 2024 telah dikoreksi x1000."
+  },
+  {
+   "id": "bblr_persen",
+   "label": "BBLR (%)",
+   "aggregation": "median",
+   "value2024": 3.27,
+   "nValid2024": 26,
+   "value2025Analysis": 3.47,
+   "nValid2025": 27,
+   "value2025Raw": 3.47,
+   "nRaw2025": 27,
+   "change": 0.2,
+   "changePct": 6.12,
+   "status": "tersedia (terpisah)",
+   "note": null
+  },
+  {
+   "id": "asi_eksklusif_persen",
+   "label": "ASI eksklusif (%)",
+   "aggregation": "median",
+   "value2024": 80.36,
+   "nValid2024": 27,
+   "value2025Analysis": 87.55,
+   "nValid2025": 27,
+   "value2025Raw": 87.55,
+   "nRaw2025": 27,
+   "change": 7.19,
+   "changePct": 8.95,
+   "status": "tersedia (terpisah)",
+   "note": null
+  },
+  {
+   "id": "imd_persen",
+   "label": "IMD (%)",
+   "aggregation": "median",
+   "value2024": 87.27,
+   "nValid2024": 27,
+   "value2025Analysis": 94.755,
+   "nValid2025": 24,
+   "value2025Raw": 94.55,
+   "nRaw2025": 27,
+   "change": null,
+   "changePct": null,
+   "status": "sebagian di-flag",
+   "note": "3 daerah turun >30 poin dan dikosongkan (Cimahi, Bandung Barat, Kota Tasikmalaya); median 2025 dari 24 daerah valid."
+  },
+  {
+   "id": "sanitasi_layak_persen",
+   "label": "Sanitasi layak (%)",
+   "aggregation": "median",
+   "value2024": 95.78,
+   "nValid2024": 27,
+   "value2025Analysis": null,
+   "nValid2025": 0,
+   "value2025Raw": 100.0,
+   "nRaw2025": 27,
+   "change": null,
+   "changePct": null,
+   "status": "di-flag",
+   "note": "27/27 daerah bernilai 100 pada 2025; indikasi placeholder/tidak wajar."
+  },
+  {
+   "id": "diare_balita",
+   "label": "Kasus diare balita",
+   "aggregation": "total",
+   "value2024": 214458.0,
+   "nValid2024": 27,
+   "value2025Analysis": 192073.0,
+   "nValid2025": 27,
+   "value2025Raw": 192073.0,
+   "nRaw2025": 27,
+   "change": -22385.0,
+   "changePct": -10.44,
+   "status": "tersedia (terpisah)",
+   "note": null
+  },
+  {
+   "id": "posyandu_aktif",
+   "label": "Posyandu aktif",
+   "aggregation": "total",
+   "value2024": 52226.0,
+   "nValid2024": 27,
+   "value2025Analysis": null,
+   "nValid2025": 0,
+   "value2025Raw": 9590.0,
+   "nRaw2025": 27,
+   "change": null,
+   "changePct": null,
+   "status": "di-flag",
+   "note": "Total turun drastis; 5 daerah bernilai nol; semua nilai 2025 dikosongkan."
+  },
+  {
+   "id": "posyandu_aktif_rasio",
+   "label": "Rasio posyandu aktif",
+   "aggregation": "median",
+   "value2024": 1.0,
+   "nValid2024": 27,
+   "value2025Analysis": null,
+   "nValid2025": 0,
+   "value2025Raw": 0.116,
+   "nRaw2025": 27,
+   "change": null,
+   "changePct": null,
+   "status": "di-flag",
+   "note": "Rasio mentah 2025 turun drastis; semua nilai 2025 dikosongkan."
+  },
+  {
+   "id": "posyandu_total",
+   "label": "Total posyandu",
+   "aggregation": "total",
+   "value2024": 53405.0,
+   "nValid2024": 27,
+   "value2025Analysis": 53764.0,
+   "nValid2025": 27,
+   "value2025Raw": 53764.0,
+   "nRaw2025": 27,
+   "change": 359.0,
+   "changePct": 0.67,
+   "status": "tersedia (terpisah)",
+   "note": null
+  },
+  {
+   "id": "nakes_gizi",
+   "label": "Tenaga kesehatan gizi",
+   "aggregation": "total",
+   "value2024": 3036.0,
+   "nValid2024": 27,
+   "value2025Analysis": 3082.0,
+   "nValid2025": 27,
+   "value2025Raw": 3082.0,
+   "nRaw2025": 27,
+   "change": 46.0,
+   "changePct": 1.51,
+   "status": "tersedia (terpisah)",
+   "note": null
+  }
+ ]
+}

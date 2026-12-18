@@ -1,0 +1,56 @@
+{
+  "raw_files": 12,
+  "excluded_files": 10,
+  "master_wilayah": 27,
+  "source_series": 14,
+  "total_series_with_derived": 15,
+  "tidy_long_rows": 3321,
+  "tidy_source_rows": 3132,
+  "tidy_derived_rows": 189,
+  "panel_rows": 324,
+  "panel_years": [
+    2014,
+    2025
+  ],
+  "main_panel_years": [
+    2019,
+    2024
+  ],
+  "main_panel_kab_years": 162,
+  "main_panel_source_rows": 2268,
+  "main_panel_expected_source_rows": 2268,
+  "flag_counts_by_code": {
+    "tidak_dapat_dibandingkan_2025": 54,
+    "konstan_2025_tidak_wajar": 27,
+    "nol_mencurigakan": 21,
+    "persentase_di_luar_rentang": 7,
+    "desimal_bergeser_dikoreksi_x1000": 4,
+    "komponen_tidak_valid": 3,
+    "penurunan_drastis_2025": 3,
+    "outlier_ekstrem": 2,
+    "rasio_tidak_valid": 1
+  },
+  "flag_rows_total": 122,
+  "flag_source_cells": 91,
+  "flag_derived_cells": 31,
+  "raw_numeric_parse_success_pct": 100.0,
+  "duplicate_keys_tidy": 0,
+  "duplicate_keys_panel": 0,
+  "main_panel_valid_counts_by_indicator": {
+    "asi_eksklusif_persen": 159,
+    "balita_kurang_gizi_bbu": 162,
+    "bblr_persen": 153,
+    "diare_balita": 162,
+    "gizi_balita_kurang": 162,
+    "gizi_balita_kurus": 162,
+    "gizi_balita_pendek": 162,
+    "imd_persen": 161,
+    "nakes_gizi": 161,
+    "posyandu_aktif": 160,
+    "posyandu_aktif_rasio": 158,
+    "posyandu_total": 161,
+    "sanitasi_layak_persen": 159,
+    "stunting_jumlah": 162,
+    "stunting_persen": 162
+  }
+}

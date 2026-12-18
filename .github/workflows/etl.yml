@@ -1,0 +1,51 @@
+name: ETL Snapshot to Supabase
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'data/raw/**.csv'
+      - 'src/wrangling.py'
+      - 'src/eda.py'
+      - 'src/build_dashboard_data.py'
+      - 'etl/**'
+
+concurrency:
+  group: etl-supabase
+  cancel-in-progress: false
+
+jobs:
+  etl:
+    name: Wrangling -> snapshot -> Supabase (atomic activate)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Build cleaned data, EDA artifacts, and dashboard snapshot
+        run: |
+          python src/wrangling.py
+          python src/eda.py
+          python src/build_dashboard_data.py
+      - name: Load snapshot to Supabase
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          GITHUB_SHA: ${{ github.sha }}
+        run: python etl/load_supabase.py
+      - name: Upload snapshot artifact (audit)
+        uses: actions/upload-artifact@v4
+        with:
+          name: dashboard-snapshot-${{ github.run_id }}
+          path: |
+            apps/web/public/data/dashboard.json
+            apps/web/public/data/quality-report.json
+            data/processed/log_anomali.csv
+          retention-days: 30
