@@ -30,7 +30,7 @@ import { DeterminantScatter } from './DeterminantScatter'
 import { ChangeChart } from './ChangeChart'
 import { ProfileHeatmap } from './ProfileHeatmap'
 import { CorrelationChart } from './CorrelationChart'
-import { DataSourcePill } from './ui'
+import { DataSourcePill, GlossaryNote } from './ui'
 
 type ExpandedKey = 'map' | 'ranking' | 'quadrant' | 'trend' | 'scatter' | 'change' | 'heatmap' | 'correlation'
 
@@ -104,8 +104,8 @@ export function CompactDashboard({
 
   const insights = useMemo(() => {
     const trendInsights: Record<'prevalence' | 'count', Insight> = {
-      prevalence: insightTrend(dashboard, year, 'prevalence'),
-      count: insightTrend(dashboard, year, 'count'),
+      prevalence: insightTrend(dashboard, year, 'prevalence', areaType, selectedCodes),
+      count: insightTrend(dashboard, year, 'count', areaType, selectedCodes),
     }
     return {
       map: insightMap(dashboard, year, mapMode, filteredRecords),
@@ -113,7 +113,7 @@ export function CompactDashboard({
       quadrant: insightQuadrant(dashboard, year, filteredRecords),
       trend: trendInsights,
     }
-  }, [dashboard, year, mapMode, filteredRecords, rankingMetric])
+  }, [dashboard, year, mapMode, filteredRecords, rankingMetric, areaType, selectedCodes])
 
   useEffect(() => {
     if (!expanded) return
@@ -217,7 +217,7 @@ export function CompactDashboard({
         </div>
 
         <div className="mt-4">
-          <CompactKpis dashboard={dashboard} year={year} />
+          <CompactKpis dashboard={dashboard} year={year} areaType={areaType} selectedCodes={selectedCodes} />
         </div>
 
         {geoError ? (
@@ -265,6 +265,7 @@ export function CompactDashboard({
             <div className={cn('min-w-0', row1)} style={{ flex: '1.15 1 340px', minWidth: '290px' }}>
               <QuadrantChart
                 records={filteredRecords}
+                allRecords={allRecords}
                 regions={dashboard.regions}
                 year={year}
                 onSelectRegion={handleSelectRegion}
@@ -281,6 +282,7 @@ export function CompactDashboard({
               <TrendChart
                 dashboard={dashboard}
                 year={year}
+                onYearChange={onYearChange}
                 areaType={areaType}
                 selectedCodes={selectedCodes}
                 regions={dashboard.regions}
@@ -337,7 +339,8 @@ export function CompactDashboard({
           </div>
         </div>
 
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-line-soft pt-3 text-[10.5px] text-muted">
+        <GlossaryNote className="mt-4 border-t border-line-soft pt-3" />
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-line-soft pt-3 text-[10.5px] text-muted">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <span>12 dataset · 27 kab/kota · panel utama 2019–2024 · 2025 terpisah</span>
             <button type="button" onClick={onOpenReport} className="font-semibold text-teal hover:underline">
@@ -415,6 +418,7 @@ export function CompactDashboard({
                 ) : expanded === 'quadrant' ? (
                   <QuadrantChart
                     records={filteredRecords}
+                    allRecords={allRecords}
                     regions={dashboard.regions}
                     year={year}
                     onSelectRegion={handleSelectRegion}
@@ -427,6 +431,7 @@ export function CompactDashboard({
                   <TrendChart
                     dashboard={dashboard}
                     year={year}
+                    onYearChange={onYearChange}
                     areaType={areaType}
                     selectedCodes={selectedCodes}
                     regions={dashboard.regions}

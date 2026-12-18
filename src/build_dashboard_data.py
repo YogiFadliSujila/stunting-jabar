@@ -40,9 +40,10 @@ FIELD_TO_PANEL = {
     "sanitasi": "sanitasi_layak_persen",
     "diarrheaCases": "diare_balita",
     "posyanduActiveRatio": "posyandu_aktif_rasio",
+    "posyanduAktif": "posyandu_aktif",
     "nakesGizi": "nakes_gizi",
 }
-COUNT_FIELDS = {"stuntingCount", "underweightBBU", "diarrheaCases", "nakesGizi"}
+COUNT_FIELDS = {"stuntingCount", "underweightBBU", "diarrheaCases", "posyanduAktif", "nakesGizi"}
 DETERMINANTS = ["bblr", "underweightBBU", "asi", "imd", "sanitasi", "posyanduActiveRatio", "diarrheaCases", "nakesGizi"]
 FIELD_LABEL = {
     "stuntingPrevalence": "Prevalensi stunting",
@@ -54,6 +55,7 @@ FIELD_LABEL = {
     "sanitasi": "Sanitasi layak",
     "diarrheaCases": "Kasus diare balita",
     "posyanduActiveRatio": "Rasio posyandu aktif",
+    "posyanduAktif": "Jumlah posyandu aktif",
     "nakesGizi": "Tenaga kesehatan gizi",
 }
 
@@ -219,6 +221,7 @@ def build_province(records: list[dict]) -> list[dict]:
                 "sanitasi": med("sanitasi"),
                 "diarrheaCases": total("diarrheaCases"),
                 "posyanduActiveRatio": med("posyanduActiveRatio"),
+                "posyanduAktif": total("posyanduAktif"),
                 "nakesGizi": total("nakesGizi"),
                 "regionCount": int(sub["code"].nunique()),
                 "coverage": coverage,
@@ -277,6 +280,7 @@ def build_quality(meta_ds: pd.DataFrame, log: pd.DataFrame, records: list[dict],
         "sanitasi",
         "diarrheaCases",
         "posyanduActiveRatio",
+        "posyanduAktif",
         "nakesGizi",
     ]
     year_coverage = []

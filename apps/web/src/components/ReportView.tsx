@@ -29,7 +29,7 @@ import {
 import { fmtDate as formatDate } from '../lib/format'
 import { FilterSelect } from './FilterSelect'
 import { RegionMultiSelect } from './RegionMultiSelect'
-import { Badge, DataSourcePill, Section, EmptyState } from './ui'
+import { Badge, DataSourcePill, Section, EmptyState, GlossaryNote } from './ui'
 import { CompactKpis } from './CompactKpis'
 import { StuntingMap } from './StuntingMap'
 import { RankingChart } from './RankingChart'
@@ -144,17 +144,17 @@ export function ReportView({
 
   const insights = useMemo(() => {
     const trendInsights: Record<'prevalence' | 'count', Insight> = {
-      prevalence: insightTrend(dashboard, year, 'prevalence'),
-      count: insightTrend(dashboard, year, 'count'),
+      prevalence: insightTrend(dashboard, year, 'prevalence', areaType, selectedCodes),
+      count: insightTrend(dashboard, year, 'count', areaType, selectedCodes),
     }
     return {
       map: insightMap(dashboard, year, mapMode, filteredRecords),
       ranking: insightRanking(dashboard, year, rankingMetric, filteredRecords),
       quadrant: insightQuadrant(dashboard, year, filteredRecords),
       trend: trendInsights,
-      facts: overviewFacts(dashboard, year),
+      facts: overviewFacts(dashboard, year, areaType, selectedCodes),
     }
-  }, [dashboard, year, mapMode, filteredRecords, rankingMetric])
+  }, [dashboard, year, mapMode, filteredRecords, rankingMetric, areaType, selectedCodes])
 
   const sourceBadge = (
     <div className="flex flex-wrap items-center gap-1.5">
@@ -309,7 +309,7 @@ export function ReportView({
           aside={sourceBadge}
           className="mt-8"
         >
-          <CompactKpis dashboard={dashboard} year={year} />
+          <CompactKpis dashboard={dashboard} year={year} areaType={areaType} selectedCodes={selectedCodes} />
           <div className="mt-4 grid gap-4 xl:grid-cols-[1.55fr_0.85fr]">
             <StuntingMap
               geo={geo}
@@ -364,6 +364,7 @@ export function ReportView({
           <div className="grid gap-4 xl:grid-cols-2">
             <QuadrantChart
               records={filteredRecords}
+              allRecords={allRecords}
               regions={dashboard.regions}
               year={year}
               onSelectRegion={onSelectRegion}
@@ -391,6 +392,7 @@ export function ReportView({
           <TrendChart
             dashboard={dashboard}
             year={year}
+            onYearChange={onYearChange}
             areaType={areaType}
             selectedCodes={selectedCodes}
             regions={dashboard.regions}
@@ -428,6 +430,7 @@ export function ReportView({
               onSelectRegion={onSelectRegion}
               activeCode={activeCode}
             />
+            <GlossaryNote className="rounded-xl border border-line-soft bg-white/55 px-3.5 py-2.5" />
           </div>
         </Section>
 

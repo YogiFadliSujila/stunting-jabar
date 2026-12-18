@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import type { EChartsCoreOption } from 'echarts/core'
 import type { CorrelationSpec, Dashboard } from '../lib/types'
-import { DETERMINANT_KEYS, FIELD_META } from '../lib/metrics'
+import { DETERMINANT_KEYS, FIELD_META, GLOSSARY_TEXT, fieldLabelLong } from '../lib/metrics'
 import { insightCorrelation } from '../lib/storytelling'
 import { fmtNumber } from '../lib/format'
 import { useECharts } from '../lib/useECharts'
@@ -57,7 +57,7 @@ export function CorrelationChart({
           const meta = FIELD_META[entry.key]
           const dir = entry.rho > 0 ? 'positif' : entry.rho < 0 ? 'negatif' : 'nol'
           const sign = entry.significant ? 'signifikan (p < 0,05)' : 'tidak signifikan (p ≥ 0,05)'
-          return `<div style="font-weight:700;margin-bottom:3px">${meta.label}</div>
+          return `<div style="font-weight:700;margin-bottom:3px">${fieldLabelLong(entry.key)}</div>
             <div style="font-size:16px;font-weight:700">ρ = ${rhoText(entry.rho)}</div>
             <div style="font-size:10px;color:#6d7268">${pText(entry.pValue)} · n = ${entry.n}</div>
             <div style="margin-top:4px;font-size:10px;color:#40504d">Arah ${dir}; ${sign}.</div>
@@ -140,7 +140,7 @@ export function CorrelationChart({
       subtitle={
         compact
           ? undefined
-          : 'Koefisien korelasi peringkat Spearman (ρ) tiap determinan dengan prevalensi stunting. Batang pudar = tidak signifikan pada α = 5%; * p < 0,05; ** p < 0,01. Asosiasi tingkat wilayah, bukan sebab-akibat.'
+          : `Koefisien korelasi peringkat Spearman (ρ) tiap determinan dengan prevalensi stunting. Batang pudar = tidak signifikan pada α = 5%; * p < 0,05; ** p < 0,01. Asosiasi tingkat wilayah, bukan sebab-akibat. ${GLOSSARY_TEXT}.`
       }
       actions={
         <SegmentedControl

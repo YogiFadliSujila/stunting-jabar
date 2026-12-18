@@ -20,8 +20,19 @@ export interface FieldMeta {
   kind: 'percent' | 'count' | 'ratio'
   higherIsBetter: boolean
   determinant: boolean
+  abbr?: string
+  longLabel?: string
   note?: string
 }
+
+/** Glossary singkatan yang dipakai di beberapa chart dan tabel. */
+export const GLOSSARY = [
+  { abbr: 'BBLR', long: 'Berat Badan Lahir Rendah' },
+  { abbr: 'IMD', long: 'Inisiasi Menyusu Dini' },
+  { abbr: 'BB/U', long: 'Berat Badan menurut Umur' },
+] as const
+
+export const GLOSSARY_TEXT = GLOSSARY.map((item) => `${item.abbr} = ${item.long}`).join(' · ')
 
 export const FIELD_META: Record<FieldKey, FieldMeta> = {
   stuntingPrevalence: {
@@ -44,15 +55,19 @@ export const FIELD_META: Record<FieldKey, FieldMeta> = {
     key: 'underweightBBU',
     label: 'Balita kurang gizi BB/U',
     shortLabel: 'BB/U',
+    abbr: 'BB/U',
+    longLabel: 'Balita kurang gizi BB/U — Berat Badan menurut Umur',
     kind: 'count',
     higherIsBetter: false,
     determinant: true,
-    note: 'Jumlah absolut; dipengaruhi ukuran wilayah.',
+    note: 'Jumlah absolut; dipengaruhi ukuran wilayah. BB/U = Berat Badan menurut Umur.',
   },
   bblr: {
     key: 'bblr',
     label: 'BBLR',
     shortLabel: 'BBLR',
+    abbr: 'BBLR',
+    longLabel: 'BBLR — Berat Badan Lahir Rendah',
     kind: 'percent',
     higherIsBetter: false,
     determinant: true,
@@ -69,6 +84,8 @@ export const FIELD_META: Record<FieldKey, FieldMeta> = {
     key: 'imd',
     label: 'IMD',
     shortLabel: 'IMD',
+    abbr: 'IMD',
+    longLabel: 'IMD — Inisiasi Menyusu Dini',
     kind: 'percent',
     higherIsBetter: true,
     determinant: true,
@@ -97,6 +114,15 @@ export const FIELD_META: Record<FieldKey, FieldMeta> = {
     kind: 'ratio',
     higherIsBetter: true,
     determinant: true,
+  },
+  posyanduAktif: {
+    key: 'posyanduAktif',
+    label: 'Jumlah posyandu aktif',
+    shortLabel: 'Posyandu aktif',
+    kind: 'count',
+    higherIsBetter: true,
+    determinant: false,
+    note: 'Jumlah absolut posyandu aktif; nilai yang di-flag dikeluarkan.',
   },
   nakesGizi: {
     key: 'nakesGizi',
@@ -135,6 +161,18 @@ export function fieldLabel(field: FieldKey): string {
 
 export function fieldShortLabel(field: FieldKey): string {
   return FIELD_META[field].shortLabel
+}
+
+/** Nama panjang untuk dropdown/tooltip; mengembalikan label biasa bila tidak ada singkatan. */
+export function fieldLabelLong(field: FieldKey): string {
+  return FIELD_META[field].longLabel ?? FIELD_META[field].label
+}
+
+/** Format selisih absolut jumlah dengan satuan, mis. "+2.974 unit". */
+export function formatSignedUnits(value: number | null | undefined): string {
+  if (value === null || value === undefined || !Number.isFinite(value)) return '—'
+  const sign = value > 0 ? '+' : value < 0 ? '−' : ''
+  return `${sign}${fmtNumber(Math.abs(value), 0)} unit`
 }
 
 export function formatFieldValue(field: FieldKey, value: number | null | undefined, compact = false): string {
@@ -333,46 +371,76 @@ export function priorityRegions(records: StuntingRecord[]): StuntingRecord[] {
 export interface KpiSummary {
   year: number
   previousYear: number | null
+  /** Jumlah wilayah pada filter aktif (bukan jumlah nilai valid). */
+  scopeCount: number
+  previousScopeCount: number
   medianPrevalence: number | null
+  previousMedianPrevalence: number | null
   prevalenceDelta: number | null
   totalCount: number | null
   countDeltaPct: number | null
   previousTotalCount: number | null
-  medianPosyanduRatio: number | null
-  previousMedianPosyanduRatio: number | null
-  posyanduDeltaPp: number | null
   priorityCount: number | null
   previousPriorityCount: number | null
+  posyanduAktifTotal: number | null
+  previousPosyanduAktifTotal: number | null
+  posyanduAktifDelta: number | null
   validPrevalenceCount: number
   validCountCount: number
+  validPosyanduCount: number
 }
 
-export function kpiSummary(dashboard: Dashboard, year: number): KpiSummary {
-  const records = yearRecords(dashboard, year)
+/**
+ * Ringkasan KPI untuk tahun terpilih dengan filter tipe wilayah + checkbox wilayah.
+ * - KPI 1–2: median/total dari wilayah terfilter; delta vs tahun sebelumnya pada wilayah yang sama.
+ * - KPI 3: jumlah wilayah terfilter yang berada di kuadran prioritas provinsi (ambang median 27 kab/kota).
+ * - KPI 4: total posyandu aktif wilayah terfilter; delta absolut (unit) vs tahun sebelumnya.
+ */
+export function kpiSummary(
+  dashboard: Dashboard,
+  year: number,
+  areaType: 'all' | AreaType = 'all',
+  selectedCodes?: Set<string>,
+): KpiSummary {
+  const codes = selectedCodes ?? new Set(dashboard.regions.map((region) => region.code))
+  const records = filterRecords(dashboard, year, areaType, codes)
   const prevYear = previousSelectableYear(dashboard, year)
-  const prevRecords = prevYear === null ? [] : yearRecords(dashboard, prevYear)
+  const prevRecords = prevYear === null ? [] : filterRecords(dashboard, prevYear, areaType, codes)
+  const allRecords = yearRecords(dashboard, year)
+  const prevAllRecords = prevYear === null ? [] : yearRecords(dashboard, prevYear)
+  const thresholds = thresholdsFor(allRecords)
+  const prevThresholds = thresholdsFor(prevAllRecords)
+
   const prevalence = sortedNumeric(records.map((record) => record.stuntingPrevalence))
   const prevPrevalence = sortedNumeric(prevRecords.map((record) => record.stuntingPrevalence))
   const counts = sortedNumeric(records.map((record) => record.stuntingCount))
   const prevCounts = sortedNumeric(prevRecords.map((record) => record.stuntingCount))
-  const ratios = sortedNumeric(records.map((record) => record.posyanduActiveRatio))
-  const prevRatios = sortedNumeric(prevRecords.map((record) => record.posyanduActiveRatio))
+  const posyandu = sortedNumeric(records.map((record) => record.posyanduAktif))
+  const prevPosyandu = sortedNumeric(prevRecords.map((record) => record.posyanduAktif))
+
   const totalCount = counts.length ? sum(counts) : null
   const prevTotalCount = prevCounts.length ? sum(prevCounts) : null
   const medPrev = median(prevalence)
   const prevMedPrev = median(prevPrevalence)
-  const medRatio = median(ratios)
-  const prevMedRatio = median(prevRatios)
-  const priorityCount = records.some((r) => r.stuntingPrevalence !== null && r.stuntingCount !== null)
-    ? priorityRegions(records).length
-    : null
-  const prevPriorityCount = prevRecords.some((r) => r.stuntingPrevalence !== null && r.stuntingCount !== null)
-    ? priorityRegions(prevRecords).length
-    : null
+  const posyanduTotal = posyandu.length ? sum(posyandu) : null
+  const prevPosyanduTotal = prevPosyandu.length ? sum(prevPosyandu) : null
+
+  const priorityCount =
+    records.length && records.some((record) => record.stuntingPrevalence !== null && record.stuntingCount !== null)
+      ? records.filter((record) => quadrantForRecord(record, thresholds) === 'priority').length
+      : null
+  const previousPriorityCount =
+    prevRecords.length && prevRecords.some((record) => record.stuntingPrevalence !== null && record.stuntingCount !== null)
+      ? prevRecords.filter((record) => quadrantForRecord(record, prevThresholds) === 'priority').length
+      : null
+
   return {
     year,
     previousYear: prevYear,
+    scopeCount: records.length,
+    previousScopeCount: prevRecords.length,
     medianPrevalence: medPrev,
+    previousMedianPrevalence: prevMedPrev,
     prevalenceDelta: medPrev !== null && prevMedPrev !== null ? medPrev - prevMedPrev : null,
     totalCount,
     previousTotalCount: prevTotalCount,
@@ -380,13 +448,15 @@ export function kpiSummary(dashboard: Dashboard, year: number): KpiSummary {
       totalCount !== null && prevTotalCount !== null && prevTotalCount > 0
         ? ((totalCount - prevTotalCount) / prevTotalCount) * 100
         : null,
-    medianPosyanduRatio: medRatio,
-    previousMedianPosyanduRatio: prevMedRatio,
-    posyanduDeltaPp: medRatio !== null && prevMedRatio !== null ? (medRatio - prevMedRatio) * 100 : null,
     priorityCount,
-    previousPriorityCount: prevPriorityCount,
+    previousPriorityCount: previousPriorityCount,
+    posyanduAktifTotal: posyanduTotal,
+    previousPosyanduAktifTotal: prevPosyanduTotal,
+    posyanduAktifDelta:
+      posyanduTotal !== null && prevPosyanduTotal !== null ? posyanduTotal - prevPosyanduTotal : null,
     validPrevalenceCount: prevalence.length,
     validCountCount: counts.length,
+    validPosyanduCount: posyandu.length,
   }
 }
 

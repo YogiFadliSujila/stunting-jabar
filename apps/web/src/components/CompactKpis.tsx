@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Activity, ArrowDown, ArrowUp, HeartPulse, MapPin, Users } from 'lucide-react'
-import type { Dashboard } from '../lib/types'
+import type { AreaType, Dashboard } from '../lib/types'
 import { kpiSummary } from '../lib/metrics'
 import { fmtNumber, fmtPct } from '../lib/format'
 
@@ -127,15 +127,35 @@ function KpiCard({
   )
 }
 
-export function CompactKpis({ dashboard, year }: { dashboard: Dashboard; year: number }) {
-  const kpi = kpiSummary(dashboard, year)
+export function CompactKpis({
+  dashboard,
+  year,
+  areaType = 'all',
+  selectedCodes,
+}: {
+  dashboard: Dashboard
+  year: number
+  areaType?: 'all' | AreaType
+  selectedCodes?: Set<string>
+}) {
+  const kpi = kpiSummary(dashboard, year, areaType, selectedCodes)
   const prevYear = kpi.previousYear
+  const hasScope = kpi.scopeCount > 0
+  const isAllScope = kpi.scopeCount === dashboard.meta.regionCount
+  const scopeLabel = isAllScope ? `${dashboard.meta.regionCount} kab/kota` : `${kpi.scopeCount} kab/kota terfilter`
+  const emptyText = 'Tidak ada wilayah dipilih'
+  const posyanduSubLabel = !hasScope
+    ? emptyText
+    : kpi.validPosyanduCount < kpi.scopeCount
+      ? `Total ${kpi.validPosyanduCount}/${kpi.scopeCount} daerah valid`
+      : `Total ${scopeLabel} (nilai valid)`
+
   return (
     <div className="grid grid-cols-2 gap-3 min-[900px]:grid-cols-4 sm:gap-4 2xl:gap-5">
       <KpiCard
         dark
         label="Median prevalensi stunting"
-        sublabel="Median 27 kab/kota · tidak terbobot"
+        sublabel={hasScope ? `Median ${scopeLabel} · tidak terbobot` : emptyText}
         value={kpi.medianPrevalence !== null ? fmtNumber(kpi.medianPrevalence, 2) : '—'}
         unit="%"
         delta={kpi.prevalenceDelta}
@@ -143,12 +163,12 @@ export function CompactKpis({ dashboard, year }: { dashboard: Dashboard; year: n
         deltaSuffix=" poin"
         deltaDecimals={2}
         footer={
-          prevYear !== null && kpi.previousYear !== null ? (
+          !hasScope ? (
+            emptyText
+          ) : prevYear !== null && kpi.previousMedianPrevalence !== null ? (
             <>
               Tahun {prevYear}:{' '}
-              <b className="font-semibold text-white">
-                {fmtPct(kpi.medianPrevalence !== null && kpi.prevalenceDelta !== null ? kpi.medianPrevalence - kpi.prevalenceDelta : null, 2)}
-              </b>
+              <b className="font-semibold text-white">{fmtPct(kpi.previousMedianPrevalence, 2)}</b>
             </>
           ) : (
             'Belum ada pembanding'
@@ -159,14 +179,16 @@ export function CompactKpis({ dashboard, year }: { dashboard: Dashboard; year: n
 
       <KpiCard
         label="Total balita stunting"
-        sublabel="Jumlah terdata 27 kab/kota"
+        sublabel={hasScope ? `Jumlah terdata ${scopeLabel}` : emptyText}
         value={fmtNumber(kpi.totalCount, 0)}
         unit="balita"
         delta={kpi.countDeltaPct}
         improving={(kpi.countDeltaPct ?? 0) <= 0}
         deltaSuffix="%"
         footer={
-          prevYear !== null ? (
+          !hasScope ? (
+            emptyText
+          ) : prevYear !== null && kpi.previousTotalCount !== null ? (
             <>
               Tahun {prevYear}:{' '}
               <b className="font-semibold text-ink">{fmtNumber(kpi.previousTotalCount, 0)}</b> balita
@@ -184,9 +206,9 @@ export function CompactKpis({ dashboard, year }: { dashboard: Dashboard; year: n
 
       <KpiCard
         label="Daerah prioritas"
-        sublabel="Prevalensi & beban di atas median"
+        sublabel={hasScope ? `Prioritas provinsi · di antara ${scopeLabel}` : emptyText}
         value={kpi.priorityCount !== null ? String(kpi.priorityCount) : '—'}
-        unit="dari 27"
+        unit={hasScope ? `dari ${kpi.scopeCount}` : ''}
         delta={
           kpi.priorityCount !== null && kpi.previousPriorityCount !== null
             ? kpi.priorityCount - kpi.previousPriorityCount
@@ -196,9 +218,14 @@ export function CompactKpis({ dashboard, year }: { dashboard: Dashboard; year: n
         deltaSuffix=" daerah"
         deltaDecimals={0}
         footer={
-          prevYear !== null && kpi.previousPriorityCount !== null ? (
+          !hasScope ? (
+            emptyText
+          ) : prevYear !== null && kpi.previousPriorityCount !== null ? (
             <>
-              Tahun {prevYear}: <b className="font-semibold text-ink">{kpi.previousPriorityCount} dari 27</b>
+              Tahun {prevYear}:{' '}
+              <b className="font-semibold text-ink">
+                {kpi.previousPriorityCount} dari {kpi.previousScopeCount}
+              </b>
             </>
           ) : (
             'Belum ada pembanding'
@@ -212,19 +239,21 @@ export function CompactKpis({ dashboard, year }: { dashboard: Dashboard; year: n
       />
 
       <KpiCard
-        label="Rasio posyandu aktif"
-        sublabel="Median 27 kab/kota"
-        value={kpi.medianPosyanduRatio !== null ? fmtNumber(kpi.medianPosyanduRatio * 100, 2) : '—'}
-        unit="%"
-        delta={kpi.posyanduDeltaPp}
-        improving={(kpi.posyanduDeltaPp ?? 0) >= 0}
-        deltaSuffix=" poin"
-        deltaDecimals={2}
+        label="Jumlah posyandu aktif"
+        sublabel={posyanduSubLabel}
+        value={fmtNumber(kpi.posyanduAktifTotal, 0)}
+        unit="unit"
+        delta={kpi.posyanduAktifDelta}
+        improving={(kpi.posyanduAktifDelta ?? 0) >= 0}
+        deltaSuffix=" unit"
+        deltaDecimals={0}
         footer={
-          prevYear !== null && kpi.previousMedianPosyanduRatio !== null ? (
+          !hasScope ? (
+            emptyText
+          ) : prevYear !== null && kpi.previousPosyanduAktifTotal !== null ? (
             <>
               Tahun {prevYear}:{' '}
-              <b className="font-semibold text-ink">{fmtNumber(kpi.previousMedianPosyanduRatio * 100, 2)}%</b>
+              <b className="font-semibold text-ink">{fmtNumber(kpi.previousPosyanduAktifTotal, 0)} unit</b>
             </>
           ) : (
             'Belum ada pembanding'

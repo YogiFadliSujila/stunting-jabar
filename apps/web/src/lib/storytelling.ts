@@ -247,24 +247,33 @@ export function insightRanking(dashboard: Dashboard, year: number, metric: Ranki
 // Kuadran prioritas
 // ---------------------------------------------------------------------------
 export function insightQuadrant(dashboard: Dashboard, year: number, records: StuntingRecord[]): Insight {
-  const th = thresholdsFor(records)
+  const allRecords = yearRecords(dashboard, year)
+  const isFiltered = records.length < allRecords.length
+  // Ambang prioritas selalu median 27 kab/kota (konsisten dengan KPI, peta, dan RegionDrawer).
+  const th = thresholdsFor(allRecords)
   const withQuadrant = records
     .map((record) => ({ record, quadrant: quadrantForRecord(record, th) }))
     .filter((entry): entry is { record: StuntingRecord; quadrant: QuadrantKey } => entry.quadrant !== null)
-  if (!withQuadrant.length) return insight('Data kuadran belum tersedia', `Tidak ada daerah dengan prevalensi dan jumlah balita stunting valid pada ${year}.`, 'neutral')
+  if (!withQuadrant.length) {
+    return insight('Data kuadran belum tersedia', `Tidak ada daerah dengan prevalensi dan jumlah balita stunting valid${isFiltered ? ' pada filter ini' : ''} untuk ${year}.`, 'neutral')
+  }
+  const scopeLabel = isFiltered ? `${withQuadrant.length} wilayah terfilter` : `${withQuadrant.length} daerah`
   const priorities = withQuadrant.filter((entry) => entry.quadrant === 'priority')
   if (!priorities.length) {
     return insight(
       'Tidak ada daerah di kuadran prioritas',
-      `Dengan ambang median wilayah terfilter, tidak ada daerah yang simultan berada di atas median prevalensi dan jumlah balita stunting pada ${year}.`,
+      `Dari ${scopeLabel}, tidak ada yang simultan berada di atas median provinsi (prevalensi ${fmtPct(th.medianPrevalence, 2)}%; jumlah ${fmtNumber(th.medianCount, 0)} balita) pada ${year}.`,
       'neutral',
     )
   }
   const topCount = [...priorities].sort((a, b) => (b.record.stuntingCount ?? 0) - (a.record.stuntingCount ?? 0))[0]
   const topPrev = [...priorities].sort((a, b) => (b.record.stuntingPrevalence ?? 0) - (a.record.stuntingPrevalence ?? 0))[0]
+  const lead = isFiltered
+    ? `${priorities.length} dari ${scopeLabel} berada di kuadran prioritas provinsi`
+    : `${priorities.length} dari ${withQuadrant.length} daerah berada di kuadran prioritas`
   return insight(
-    `${priorities.length} dari ${withQuadrant.length} daerah berada di kuadran prioritas`,
-    `Kuadran kanan-atas memuat ${priorities.length} daerah dengan prevalensi dan beban absolut di atas median. ${regionLabel(dashboard, topCount.record.code)} punya beban terbesar (${fmtNumber(topCount.record.stuntingCount, 0)} balita), sedangkan ${regionLabel(dashboard, topPrev.record.code)} prevalensi tertinggi (${fmtPct(topPrev.record.stuntingPrevalence, 2)}).`,
+    lead,
+    `Kuadran kanan-atas memuat ${priorities.length} daerah dengan prevalensi dan beban absolut di atas median 27 kab/kota (${fmtPct(th.medianPrevalence, 2)}%; ${fmtNumber(th.medianCount, 0)} balita). ${regionLabel(dashboard, topCount.record.code)} punya beban terbesar (${fmtNumber(topCount.record.stuntingCount, 0)} balita), sedangkan ${regionLabel(dashboard, topPrev.record.code)} prevalensi tertinggi (${fmtPct(topPrev.record.stuntingPrevalence, 2)}).`,
     'critical',
   )
 }
@@ -272,57 +281,87 @@ export function insightQuadrant(dashboard: Dashboard, year: number, records: Stu
 // ---------------------------------------------------------------------------
 // Tren provinsi
 // ---------------------------------------------------------------------------
-export function insightTrend(dashboard: Dashboard, year: number, tab: TrendTab): Insight {
-  const selectable = dashboard.meta.selectableYears
-  const provinceRows = dashboard.province.filter((row) => selectable.includes(row.year))
-  const current = getProvinceYear(dashboard, year)
+export function insightTrend(
+  dashboard: Dashboard,
+  year: number,
+  tab: TrendTab,
+  areaType: 'all' | AreaType = 'all',
+  selectedCodes?: Set<string>,
+): Insight {
+  const codes = selectedCodes ?? new Set(dashboard.regions.map((region) => region.code))
+  const recordsFor = (targetYear: number) => filterRecords(dashboard, targetYear, areaType, codes)
+  const scopeCount = recordsFor(year).length
+  if (scopeCount === 0) {
+    return insight('Tidak ada wilayah dipilih', 'Pilih minimal satu kabupaten/kota untuk melihat tren.', 'neutral')
+  }
+  const allScope = scopeCount === dashboard.meta.regionCount
+  const scopeLabel = allScope ? '27 kab/kota' : `${scopeCount} wilayah terfilter`
   const prevYear = previousSelectableYear(dashboard, year)
-  const previous = prevYear === null ? null : getProvinceYear(dashboard, prevYear)
-  if (!current) return insight('Data tren belum tersedia', `Tidak ada ringkasan provinsi untuk ${year}.`, 'neutral')
 
   if (tab === 'prevalence') {
-    const cur = current.medianPrevalence
-    const prev = previous?.medianPrevalence ?? null
-    if (cur === null) return insight('Prevalensi belum tersedia', `Prevalensi stunting ${year} belum tersedia.`, 'warning')
-    const first = provinceRows[0]
-    const last = provinceRows[provinceRows.length - 1]
-    const minRow = provinceRows.reduce((min, row) => ((row.medianPrevalence ?? Infinity) < (min.medianPrevalence ?? Infinity) ? row : min), provinceRows[0])
-    const deltaOverall = first.medianPrevalence !== null && last.medianPrevalence !== null ? last.medianPrevalence - first.medianPrevalence : null
+    const rows = dashboard.meta.selectableYears.map((y) => {
+      const values = sortedNumeric(recordsFor(y).map((record) => record.stuntingPrevalence))
+      return { year: y, median: median(values), mean: mean(values) }
+    })
+    const currentRow = rows.find((row) => row.year === year)
+    const previousRow = prevYear === null ? null : rows.find((row) => row.year === prevYear) ?? null
+    const cur = currentRow?.median ?? null
+    const prev = previousRow?.median ?? null
+    if (cur === null) return insight('Prevalensi belum tersedia', `Prevalensi stunting ${year} belum tersedia untuk ${scopeLabel}.`, 'warning')
+    const first = rows[0]
+    const last = rows[rows.length - 1]
+    const validRows = rows.filter((row) => row.median !== null)
+    const minRow = validRows.reduce((min, row) => ((row.median ?? Infinity) < (min.median ?? Infinity) ? row : min), validRows[0])
+    const deltaOverall = first.median !== null && last.median !== null ? last.median - first.median : null
     const deltaPrev = prev !== null ? cur - prev : null
     const headline =
       deltaPrev === null
         ? `Median prevalensi ${year}: ${fmtPct(cur, 2)}`
         : `Prevalensi ${deltaPrev > 0 ? 'naik' : deltaPrev < 0 ? 'turun' : 'stabil'}${deltaPrev !== 0 && year === last.year && Math.abs(deltaPrev) < 0.5 ? ' tipis' : ''} (${deltaPrev > 0 ? '+' : deltaPrev < 0 ? '−' : ''}${fmtNumber(Math.abs(deltaPrev), 2)} poin)`
+    const prefix = allScope ? 'Median prevalensi' : `Median ${scopeCount} wilayah terfilter`
     const parts = [
-      `Median prevalensi ${year} ${fmtPct(cur, 2)}${deltaPrev !== null && prevYear !== null ? `, ${deltaPrev > 0 ? 'naik' : deltaPrev < 0 ? 'turun' : 'tetap'} ${fmtNumber(Math.abs(deltaPrev), 2)} poin dari ${prevYear} (${fmtPct(prev, 2)})` : ''}.`,
-      deltaOverall !== null && first.medianPrevalence !== null && last.medianPrevalence !== null
-        ? `Sepanjang ${first.year}–${last.year} median bergerak dari ${fmtPct(first.medianPrevalence, 2)} ke ${fmtPct(last.medianPrevalence, 2)} (${formatSignedPp(deltaOverall, 2)}); titik terendah ${fmtPct(minRow.medianPrevalence, 2)} pada ${minRow.year}.`
+      `${prefix} ${year} ${fmtPct(cur, 2)}${deltaPrev !== null && prevYear !== null ? `, ${deltaPrev > 0 ? 'naik' : deltaPrev < 0 ? 'turun' : 'tetap'} ${fmtNumber(Math.abs(deltaPrev), 2)} poin dari ${prevYear} (${fmtPct(prev, 2)})` : ''}.`,
+      deltaOverall !== null && first.median !== null && last.median !== null
+        ? `Sepanjang ${first.year}–${last.year} median bergerak dari ${fmtPct(first.median, 2)} ke ${fmtPct(last.median, 2)} (${formatSignedPp(deltaOverall, 2)}); titik terendah ${fmtPct(minRow.median, 2)} pada ${minRow.year}.`
         : '',
+      allScope ? '' : `Cakupan: ${scopeLabel}; garis provinsi tetap ditampilkan sebagai pembanding.`,
     ]
     return insight(headline, parts.filter(Boolean).join(' '), (deltaPrev ?? 0) > 0 ? 'warning' : (deltaPrev ?? 0) < 0 ? 'positive' : 'neutral')
   }
 
-  // tab === 'count'
-  const cur = current.totalCount
-  const prev = previous?.totalCount ?? null
-  if (cur === null) return insight('Jumlah belum tersedia', `Total balita stunting ${year} belum tersedia.`, 'warning')
-  const first = provinceRows[0]
-  const last = provinceRows[provinceRows.length - 1]
+  // tab === 'count': batang + garis tren total 2014–2025 untuk scope aktif
+  const countYears = Array.from({ length: 12 }, (_, index) => 2014 + index)
+  const yearly = countYears.map((y) => {
+    const values = sortedNumeric(recordsFor(y).map((record) => record.stuntingCount))
+    return { year: y, total: values.length ? sum(values) : null, nValid: values.length }
+  })
+  const at = (y: number) => yearly.find((row) => row.year === y) ?? null
+  const currentEntry = at(year)
+  const prevEntry = prevYear === null ? null : at(prevYear)
+  const cur = currentEntry?.total ?? null
+  const prev = prevEntry?.total ?? null
+  if (cur === null) return insight('Jumlah belum tersedia', `Total balita stunting ${year} belum tersedia untuk ${scopeLabel}.`, 'warning')
+  const lastSelectableYear = dashboard.meta.selectableYears[dashboard.meta.selectableYears.length - 1]
+  const lastEntry = at(lastSelectableYear)
+  const entry2025 = at(2025)
   const deltaPctPrev = prev !== null && prev > 0 ? ((cur - prev) / prev) * 100 : null
-  const deltaOverallPct = first.totalCount !== null && first.totalCount > 0 && last.totalCount !== null ? ((last.totalCount - first.totalCount) / first.totalCount) * 100 : null
-  const year2025 = dashboard.province.find((row) => row.year === 2025)
-  const delta2025 = year2025?.totalCount && current ? ((year2025.totalCount - (last.totalCount ?? 0)) / (last.totalCount ?? 1)) * 100 : null
+  const delta2025 =
+    entry2025?.total !== null && entry2025?.total !== undefined && lastEntry?.total ? ((entry2025.total - lastEntry.total) / lastEntry.total) * 100 : null
+  const validThrough2024 = yearly.filter((row) => row.year <= 2024 && row.total !== null)
+  const peak = validThrough2024.reduce((best, row) => ((row.total ?? -Infinity) > (best.total ?? -Infinity) ? row : best), validThrough2024[0])
+  const trough = validThrough2024.reduce((worst, row) => ((row.total ?? Infinity) < (worst.total ?? Infinity) ? row : worst), validThrough2024[0])
+  const peakLabel = peak?.year === 2014 ? '2014*' : String(peak?.year)
   const headline =
     deltaPctPrev === null
       ? `Total balita stunting ${year}: ${fmtNumber(cur, 0)}`
       : `Beban ${deltaPctPrev > 0 ? 'naik' : deltaPctPrev < 0 ? 'turun' : 'stabil'} ${fmtNumber(Math.abs(deltaPctPrev), 1)}% pada ${year}`
   const parts = [
-    `Total balita stunting ${year} ${fmtNumber(cur, 0)}${deltaPctPrev !== null && prevYear !== null ? ` (${formatSignedPct(deltaPctPrev)} vs ${prevYear})` : ''}.`,
-    deltaOverallPct !== null && first.totalCount !== null && last.totalCount !== null
-      ? `Sepanjang ${first.year}–${last.year} total berubah ${formatSignedPct(deltaOverallPct)}.`
+    `Total balita stunting ${year} ${allScope ? '' : `(${scopeCount} wilayah terfilter) `}${fmtNumber(cur, 0)}${deltaPctPrev !== null && prevYear !== null ? ` (${formatSignedPct(deltaPctPrev)} vs ${prevYear})` : ''}.`,
+    peak && trough
+      ? `Sepanjang 2014*–2024, total tertinggi ${fmtNumber(peak.total, 0)} pada ${peakLabel}${peak.year === 2014 ? ` (${peak.nValid} daerah valid)` : ''} dan terendah ${fmtNumber(trough.total, 0)} pada ${trough.year}.`
       : '',
-    year2025?.totalCount && year === last.year && delta2025 !== null
-      ? `Angka 2025 (${fmtNumber(year2025.totalCount, 0)}; ${formatSignedPct(delta2025)}) ditampilkan terpisah karena kualitas data belum merata dan prevalensi belum tersedia.`
+    entry2025?.total !== null && entry2025?.total !== undefined && year === lastSelectableYear && delta2025 !== null
+      ? `Angka 2025† (${fmtNumber(entry2025.total, 0)}; ${formatSignedPct(delta2025)}) ditampilkan terpisah karena kualitas data belum merata dan prevalensi belum tersedia.`
       : '',
   ]
   return insight(headline, parts.filter(Boolean).join(' '), (deltaPctPrev ?? 0) > 0 ? 'warning' : (deltaPctPrev ?? 0) < 0 ? 'positive' : 'neutral')
@@ -596,8 +635,14 @@ export function regionNarrative(dashboard: Dashboard, code: string, year: number
 // ---------------------------------------------------------------------------
 // Kartu fakta ringkasan untuk laporan panjang
 // ---------------------------------------------------------------------------
-export function overviewFacts(dashboard: Dashboard, year: number): Array<{ title: string; body: string; tone: InsightTone }> {
-  const all = yearRecords(dashboard, year)
+export function overviewFacts(
+  dashboard: Dashboard,
+  year: number,
+  areaType: 'all' | AreaType = 'all',
+  selectedCodes?: Set<string>,
+): Array<{ title: string; body: string; tone: InsightTone }> {
+  const codes = selectedCodes ?? new Set(dashboard.regions.map((region) => region.code))
+  const all = filterRecords(dashboard, year, areaType, codes)
   const mapPrev = insightMap(dashboard, year, 'prevalence', all)
   const mapCount = insightMap(dashboard, year, 'count', all)
   const quad = insightQuadrant(dashboard, year, all)

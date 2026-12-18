@@ -1,7 +1,16 @@
 import { useMemo } from 'react'
 import type { EChartsCoreOption } from 'echarts/core'
 import type { Dashboard, FieldKey, Insight, Region, StuntingRecord } from '../lib/types'
-import { FIELD_META, HEATMAP_KEYS, directionAdjustedZ, formatFieldValue, provinceMedianFor, yearRecords } from '../lib/metrics'
+import {
+  FIELD_META,
+  GLOSSARY_TEXT,
+  HEATMAP_KEYS,
+  directionAdjustedZ,
+  fieldLabelLong,
+  formatFieldValue,
+  provinceMedianFor,
+  yearRecords,
+} from '../lib/metrics'
 import { interpolateRamp } from '../lib/colors'
 import { fmtNumber, fmtPct, fmtRatio } from '../lib/format'
 import { insightHeatmap } from '../lib/storytelling'
@@ -106,12 +115,11 @@ export function ProfileHeatmap({
           if (!code || !key) return ''
           const cell = cells.find((item) => item.code === code && item.key === key)
           if (!cell) return ''
-          const meta = FIELD_META[key]
           const sign = cell.z > 0.5 ? 'lebih buruk' : cell.z < -0.5 ? 'lebih baik' : 'mendekati rata-rata'
           const rawText = key === 'posyanduActiveRatio' ? fmtRatio(cell.raw, 1) : formatFieldValue(key, cell.raw)
           const medianText = key === 'posyanduActiveRatio' ? fmtRatio(cell.median, 1) : formatFieldValue(key, cell.median)
           return `<div style="font-weight:700;margin-bottom:3px">${cell.regionName}</div>
-            <div style="font-size:11px;color:#40504d">${meta.label}: <b>${rawText}</b></div>
+            <div style="font-size:11px;color:#40504d">${fieldLabelLong(key)}: <b>${rawText}</b></div>
             <div style="font-size:10px;color:#6d7268">Median wilayah: ${medianText}</div>
             <div style="margin-top:4px;font-size:10px;color:#40504d">z arah-terkoreksi: <b>${cell.z > 0 ? '+' : ''}${fmtNumber(cell.z, 2)}</b> (${sign})</div>
             <div style="margin-top:5px;font-size:9px;color:#6d7268">Klik untuk profil wilayah</div>`
@@ -191,7 +199,7 @@ export function ProfileHeatmap({
       subtitle={
         compact
           ? undefined
-          : 'Warna = z-score arah-terkoreksi terhadap rata-rata 27 kab/kota: merah berarti kondisi lebih buruk, teal lebih baik. Sel kosong berarti nilai tidak valid/di-flag. BBLR: semakin rendah semakin baik; ASI, IMD, sanitasi, dan posyandu: semakin tinggi semakin baik.'
+          : `Warna = z-score arah-terkoreksi terhadap rata-rata 27 kab/kota: merah berarti kondisi lebih buruk, teal lebih baik. Sel kosong berarti nilai tidak valid/di-flag. BBLR: semakin rendah semakin baik; ASI, IMD, sanitasi, dan posyandu: semakin tinggi semakin baik. ${GLOSSARY_TEXT}.`
       }
       actions={
         <div className="hidden items-center gap-2 text-[9px] text-muted sm:flex">

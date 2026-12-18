@@ -22,6 +22,11 @@ export const CHANGE_RAMP = ['#0f6b66', '#5fa9a1', '#bcd9d4', '#f4efe2', '#efc2a8
 export const CORR_RAMP = ['#0f6b66', '#7cb3ac', '#e8efe9', '#f3d7c7', '#d48257', '#b84a2f']
 export const GAP_RAMP = ['#eee6d6', '#e3c88e', '#d48257', '#8f2430']
 
+export const JENIS_COLORS = {
+  kabupaten: '#2b6cb0',
+  kota: '#dd6b20',
+} as const
+
 export const TONE_HEX = {
   positive: '#0f6b66',
   warning: '#b4731f',

@@ -1,9 +1,9 @@
 import { useMemo } from 'react'
 import type { Dashboard, FieldKey, StuntingRecord } from '../lib/types'
-import { FIELD_META, formatFieldValue, regionName } from '../lib/metrics'
+import { FIELD_META, fieldLabelLong, formatFieldValue, regionName } from '../lib/metrics'
 import { cn } from '../lib/cn'
 import { fmtNumber, fmtPct, fmtRatio } from '../lib/format'
-import { FlagBadge } from './ui'
+import { FlagBadge, GlossaryNote } from './ui'
 
 const COLUMNS: Array<{ key: FieldKey | 'stuntingCount'; label: string; short: string }> = [
   { key: 'stuntingPrevalence', label: 'Prevalensi stunting', short: 'Prevalensi' },
@@ -69,7 +69,11 @@ export function DataTable({
             <tr>
               <th className="sticky left-0 z-20 bg-paper px-3 py-2 font-semibold">Kabupaten/Kota</th>
               {COLUMNS.map((column) => (
-                <th key={column.key} className="px-2.5 py-2 text-right font-semibold whitespace-nowrap" title={column.label}>
+                <th
+                  key={column.key}
+                  className="px-2.5 py-2 text-right font-semibold whitespace-nowrap"
+                  title={fieldLabelLong(column.key as FieldKey)}
+                >
                   {column.short}
                 </th>
               ))}
@@ -125,6 +129,7 @@ export function DataTable({
           </tbody>
         </table>
       </div>
+      <GlossaryNote className="border-t border-line-soft px-4 py-2.5" />
     </div>
   )
 }

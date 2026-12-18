@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page, type Locator } from '@playwright/test'
 
 const consoleErrors: string[] = []
 
@@ -13,7 +13,77 @@ async function openDashboard(page: Page) {
   await page.waitForTimeout(1800)
 }
 
-test('compact dashboard renders identity, KPI, 8 chart canvases, and narrative insights', async ({ page }) => {
+/** Cari batang biru ke-(targetYear-2014) pada canvas combo chart lalu klik tengahnya. */
+async function clickBlueBar(canvas: Locator, targetYear: number) {
+  await canvas.scrollIntoViewIfNeeded()
+  await canvas.page().waitForTimeout(300)
+  const target = await canvas.evaluate((element, yearIndex) => {
+    const c = element as HTMLCanvasElement
+    const ctx = c.getContext('2d')
+    if (!ctx) return null
+    const w = c.width
+    const h = c.height
+    const img = ctx.getImageData(0, 0, w, h).data
+    const columns = new Array<number>(w).fill(0)
+    for (let y = 30; y < h - 18; y += 1) {
+      for (let x = 0; x < w; x += 1) {
+        const i = (y * w + x) * 4
+        const r = img[i]
+        const g = img[i + 1]
+        const b = img[i + 2]
+        const a = img[i + 3]
+        // biru batang (termasuk 2014 muda dan 2024 gelap), bukan garis teal
+        if (a > 50 && b > 120 && b > r + 35 && b > g + 15) columns[x] += 1
+      }
+    }
+    const rawClusters: Array<{ start: number; end: number }> = []
+    let start = -1
+    for (let x = 0; x < w; x += 1) {
+      const on = columns[x] > 2
+      if (on && start < 0) start = x
+      if (!on && start >= 0) {
+        if (x - start >= 1) rawClusters.push({ start, end: x - 1 })
+        start = -1
+      }
+    }
+    if (start >= 0) rawClusters.push({ start, end: w - 1 })
+    // Gabungkan potongan kolom yang terpisah tipis oleh garis tren/marker di atas batang.
+    const clusters: Array<{ start: number; end: number }> = []
+    for (const cluster of rawClusters) {
+      const last = clusters[clusters.length - 1]
+      if (last && cluster.start - last.end <= 7) last.end = cluster.end
+      else clusters.push({ ...cluster })
+    }
+    const cluster = clusters[yearIndex]
+    if (!cluster) return null
+    const cx = Math.round((cluster.start + cluster.end) / 2)
+    let top = h
+    let bottom = 0
+    for (let y = 0; y < h; y += 1) {
+      const i = (y * w + cx) * 4
+      const r = img[i]
+      const g = img[i + 1]
+      const b = img[i + 2]
+      const a = img[i + 3]
+      if (a > 50 && b > 120 && b > r + 35 && b > g + 15) {
+        top = Math.min(top, y)
+        bottom = Math.max(bottom, y)
+      }
+    }
+    const rect = c.getBoundingClientRect()
+    const scaleX = rect.width / w
+    const scaleY = rect.height / h
+    return {
+      x: rect.left + cx * scaleX,
+      y: rect.top + ((top + bottom) / 2) * scaleY,
+      clusters: clusters.length,
+    }
+  }, targetYear - 2014)
+  expect(target, `klik batang tahun ${targetYear}`).not.toBeNull()
+  await canvas.page().mouse.click(target!.x, target!.y)
+}
+
+test('compact dashboard renders identity, KPI final, 8 chart canvases, glossary, and narrative insights', async ({ page }) => {
   await openDashboard(page)
   await expect(page.getByText('Mata Kuliah Visualisasi Data · Kelompok 4')).toBeVisible()
   await expect(page.getByText('Yogi Fadli · Sujila Fadhli · Fadil Yoga · Gifa Giyala · Lila Jidala')).toBeVisible()
@@ -24,8 +94,15 @@ test('compact dashboard renders identity, KPI, 8 chart canvases, and narrative i
   await expect(page.getByText('3,58%', { exact: true }).first()).toBeVisible()
   await expect(page.getByText('152.048', { exact: false }).first()).toBeVisible()
   await expect(page.getByText('Daerah prioritas').first()).toBeVisible()
-  await expect(page.getByText('Rasio posyandu aktif').first()).toBeVisible()
-  await expect(page.getByText('100,00%', { exact: false }).first()).toBeVisible()
+  await expect(page.getByText('Jumlah posyandu aktif').first()).toBeVisible()
+  await expect(page.getByText('52.226', { exact: false }).first()).toBeVisible()
+  await expect(page.getByText('2.974 unit').first()).toBeVisible()
+  await expect(page.getByText(/Tahun 2023: 49\.252 unit/).first()).toBeVisible()
+
+  // Glossary terlihat
+  await expect(page.getByText(/BBLR = Berat Badan Lahir Rendah/).first()).toBeVisible()
+  await expect(page.getByText(/IMD = Inisiasi Menyusu Dini/).first()).toBeVisible()
+  await expect(page.getByText(/BB\/U = Berat Badan menurut Umur/).first()).toBeVisible()
 
   // 8 chart = 8 canvas (peta, ranking, kuadran, tren, scatter, perubahan, heatmap, korelasi)
   await expect(page.locator('canvas')).toHaveCount(8)
@@ -58,6 +135,29 @@ test('map mode switch and year filter update narrative insight', async ({ page }
   expect(consoleErrors).toEqual([])
 })
 
+test('tab Jumlah menampilkan combo bar + garis, klik batang mengganti tahun, dan insight mengikuti scope', async ({ page }) => {
+  await openDashboard(page)
+  await page.getByRole('button', { name: 'Jumlah', exact: true }).click()
+  await page.waitForTimeout(900)
+  await expect(page.getByRole('heading', { name: 'Perkembangan jumlah balita stunting' })).toBeVisible()
+  const insight = page.locator('.insight-strip').filter({ hasText: 'Total balita stunting 2024' }).first()
+  await expect(insight).toBeVisible()
+  await expect(insight).toContainText('152.048')
+  await expect(insight).toContainText('2014*')
+  await expect(insight).toContainText('2025†')
+  await expect(page.getByText('2014* (25 daerah valid)').first()).toBeVisible()
+  await expect(page.getByText('2025† (terpisah)').first()).toBeVisible()
+
+  // klik batang biru tahun 2023 (indeks ke-9 dari 2014) → filter tahun global berubah
+  const trendCanvas = page.locator('canvas').nth(3)
+  await clickBlueBar(trendCanvas, 2023)
+  await page.waitForTimeout(700)
+  await expect(page.getByRole('button', { name: /^Tahun: 2023$/i })).toBeVisible()
+  await expect(page.locator('.insight-strip').filter({ hasText: 'Total balita stunting 2023' }).first()).toBeVisible()
+  await expect(page.getByText('3,40%', { exact: true }).first()).toBeVisible()
+  expect(consoleErrors).toEqual([])
+})
+
 test('report view exposes sections, quality 2025, methodology, and region drawer', async ({ page }) => {
   await openDashboard(page)
   await page.getByRole('button', { name: /Laporan lengkap/i }).click()
@@ -74,10 +174,12 @@ test('report view exposes sections, quality 2025, methodology, and region drawer
   await expect(kualitas.getByText('27/27 daerah bernilai 100 pada 2025').first()).toBeVisible()
   await expect(kualitas.getByText(/Prevalensi 2025 belum tersedia\. Sanitasi tercatat/).first()).toBeVisible()
 
-  // Buka metodologi (accordion) dan pastikan flags tampil
+  // Buka metodologi (accordion) dan pastikan flags + glossary tampil
   await page.locator('#metodologi').scrollIntoViewIfNeeded()
+  await page.getByText('2. Definisi, formula, dan agregasi').click()
   await page.getByText('3. Pembersihan data dan flag').click()
   await expect(page.locator('#metodologi').getByText('Empat nilai balita kurang gizi BB/U 2024').first()).toBeVisible()
+  await expect(page.locator('#metodologi').getByText(/BBLR = Berat Badan Lahir Rendah/).first()).toBeVisible()
 
   // Klik baris tabel -> drawer wilayah
   await page.locator('#metodologi table tbody tr').filter({ hasText: 'Kota Tasikmalaya' }).first().click()
@@ -90,16 +192,39 @@ test('report view exposes sections, quality 2025, methodology, and region drawer
   expect(consoleErrors).toEqual([])
 })
 
-test('filter wilayah & tipe memperbarui chart dan insight', async ({ page }) => {
+test('filter tipe wilayah & checkbox memperbarui semua KPI dan insight', async ({ page }) => {
   await openDashboard(page)
   await page.getByRole('button', { name: 'Tipe wilayah: Semua tipe' }).click()
   await page.getByRole('option', { name: 'Kota', exact: true }).click()
-  await page.waitForTimeout(500)
+  await page.waitForTimeout(600)
+
+  // KPI mengikuti filter Kota (9 wilayah)
+  await expect(page.getByText('Median 9 kab/kota terfilter · tidak terbobot').first()).toBeVisible()
+  await expect(page.getByText('5,85', { exact: false }).first()).toBeVisible()
+  await expect(page.getByText('28.894', { exact: false }).first()).toBeVisible()
+  await expect(page.getByText('7.836', { exact: false }).first()).toBeVisible()
+  await expect(page.getByText('223 unit').first()).toBeVisible()
+  await expect(page.getByText('2 dari 9', { exact: false }).first()).toBeVisible()
   await expect(page.locator('.insight-strip').filter({ hasText: '9 daerah' }).first()).toBeVisible()
-  // reset mengembalikan 27 wilayah
+
+  // reset → kembali 27 wilayah
+  await page.getByTitle('Reset filter').click()
+  await page.waitForTimeout(500)
+  await expect(page.getByText('52.226', { exact: false }).first()).toBeVisible()
+  await expect(page.getByText('Median 27 kab/kota · tidak terbobot').first()).toBeVisible()
+
+  // filter checkbox: lepas Kota Tasikmalaya (3278)
+  await page.getByRole('button', { name: /Semua wilayah \(27\)/ }).click()
+  await page.locator('button').filter({ hasText: 'Kota Tasikmalaya' }).filter({ hasText: '3278' }).click()
+  await page.keyboard.press('Escape')
+  await page.waitForTimeout(600)
+  await expect(page.getByText('Median 26 kab/kota terfilter · tidak terbobot').first()).toBeVisible()
+  await expect(page.getByText('144.858', { exact: false }).first()).toBeVisible()
+  await expect(page.getByText('51.313', { exact: false }).first()).toBeVisible()
+
   await page.getByTitle('Reset filter').click()
   await page.waitForTimeout(400)
-  await expect(page.locator('.insight-strip').filter({ hasText: '27' }).first()).toBeVisible()
+  await expect(page.getByText('152.048', { exact: false }).first()).toBeVisible()
   expect(consoleErrors).toEqual([])
 })
 

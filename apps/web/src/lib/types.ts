@@ -15,6 +15,7 @@ export type FieldKey =
   | 'sanitasi'
   | 'diarrheaCases'
   | 'posyanduActiveRatio'
+  | 'posyanduAktif'
   | 'nakesGizi'
 
 export type DeterminantKey =
@@ -47,6 +48,7 @@ export interface StuntingRecord {
   sanitasi: number | null
   diarrheaCases: number | null
   posyanduActiveRatio: number | null
+  posyanduAktif: number | null
   nakesGizi: number | null
   flags: string[]
 }
@@ -65,6 +67,7 @@ export interface ProvinceYear {
   sanitasi: number | null
   diarrheaCases: number | null
   posyanduActiveRatio: number | null
+  posyanduAktif: number | null
   nakesGizi: number | null
   regionCount: number
   coverage: Record<string, number>

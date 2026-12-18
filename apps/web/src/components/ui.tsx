@@ -1,8 +1,18 @@
 import type { ReactNode } from 'react'
 import { AlertTriangle, ArrowUpRight, Info, Lightbulb, Maximize2, Sparkles, TrendingUp } from 'lucide-react'
 import { cn } from '../lib/cn'
+import { GLOSSARY_TEXT } from '../lib/metrics'
 import type { Insight, InsightTone } from '../lib/types'
 import type { DashboardSourceState } from '../lib/dashboardSource'
+
+export function GlossaryNote({ className }: { className?: string }) {
+  return (
+    <p className={cn('text-[9.5px] leading-relaxed text-muted', className)}>
+      <span className="font-semibold text-ink-soft">Keterangan:</span> {GLOSSARY_TEXT} · balita kurang gizi BB/U = berat badan
+      kurang menurut umur.
+    </p>
+  )
+}
 
 export function Section({
   id,

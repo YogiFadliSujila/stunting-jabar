@@ -79,7 +79,7 @@ python src/build_dashboard_data.py  # snapshot dashboard.json untuk web & API
 - `apps/web/src/data/dashboard.json` (fallback bundel)
 - `services/api/data/dashboard.json` (+ `quality-report.json`)
 
-Snapshot berisi `meta`, 27 `regions` (dengan centroid), 324 `records` (27 × 2014–2025), `province` (12 tahun), `quality` (12 dataset, 9 jenis flag/122 baris, catatan tahun, panel 2025), dan `correlations` (Spearman utama, 2022–2024, mentah, per tahun, lag).
+Snapshot berisi `meta`, 27 `regions` (dengan centroid), 324 `records` (27 × 2014–2025; termasuk `posyanduAktif`), `province` (12 tahun), `quality` (12 dataset, 9 jenis flag/122 baris, 11 indikator cakupan, catatan tahun, panel 2025), dan `correlations` (Spearman utama, 2022–2024, mentah, per tahun, lag).
 
 ## Supabase (project baru, region Singapura)
 
@@ -111,10 +111,12 @@ Workflow CI (`.github/workflows/ci.yml`) menjalankan pipeline Python, dry-run ET
 ## Sorotan tampilan & analitik
 
 - **Dua mode tampilan:** Dashboard ringkas (default, 4 KPI + 8 chart + modal perbesar) dan Laporan lengkap (section 01–06 + tabel + metodologi). Tombol di kanan atas untuk berpindah.
-- **4 KPI final:** median prevalensi stunting (3,58% pada 2024; +0,18 poin vs 2023), total balita stunting (152.048; +14,6%), daerah prioritas (10 dari 27), rasio posyandu aktif (median 100,0%; +0,94 poin).
-- **8 chart dengan insight narasi dinamis:** peta sebaran (Prevalensi / Jumlah balita / Prioritas / Perubahan), peringkat wilayah, kuadran prioritas, tren stunting (persentase/jumlah), scatter determinan, perubahan prevalensi, heatmap profil faktor risiko, korelasi Spearman + sensitivitas. Insight dihitung ulang mengikuti filter tahun, tipe wilayah, wilayah terpilih, indikator, dan mode.
+- **4 KPI final (mengikuti filter tahun, tipe wilayah, dan checkbox wilayah):** median prevalensi stunting (3,58% pada 2024; +0,18 poin vs 2023), total balita stunting (152.048; +14,6%), daerah prioritas provinsi (10 dari 27), **jumlah posyandu aktif** (52.226 unit; **+2.974 unit** vs 2023; footer `Tahun 2023: 49.252 unit`). Contoh filter Kota 2024: median 5,85%, total 28.894 balita, 2 dari 9 daerah prioritas, 7.836 posyandu aktif (+223 unit).
+- **8 chart dengan insight narasi dinamis:** peta sebaran (Prevalensi / Jumlah balita / Prioritas / Perubahan), peringkat wilayah, kuadran prioritas (warna Kabupaten/Kota, label prioritas, label kuadran, median provinsi), tren stunting, scatter determinan, perubahan prevalensi, heatmap profil faktor risiko, korelasi Spearman + sensitivitas. Insight dihitung ulang mengikuti filter tahun, tipe wilayah, wilayah terpilih, indikator, dan mode.
+- **Tab “Jumlah” pada tren = combo bar + garis:** batang total balita stunting 2014–2025 untuk scope aktif (2014* arsir karena 2 daerah di-flag; 2025† oranye terpisah; tahun terpilih disorot) di atasnya garis tren total; jika filter wilayah aktif ditambah garis putus-putus total provinsi. Klik batang 2019–2024 mengganti filter tahun global; insight menyebut total tahun terpilih, puncak 2014*, terendah 2023, dan catatan 2025†.
+- **Glossary tampil di UI:** `BBLR = Berat Badan Lahir Rendah · IMD = Inisiasi Menyusu Dini · BB/U = Berat Badan menurut Umur` di footer dashboard ringkas, section Determinan, Methodology, tooltip, dropdown, tabel, dan drawer wilayah.
 - **Peta geospasial ECharts:** choropleth 27 kab/kota + mode prioritas dengan gelembung jumlah balita, tooltip lengkap, klik wilayah membuka drawer profil, legenda tetap 0–22%.
-- **Filter global:** tahun (2019–2024), tipe wilayah (Kabupaten/Kota), multi-pilih wilayah, reset.
+- **Filter global:** tahun (2019–2024), tipe wilayah (Kabupaten/Kota), multi-pilih wilayah, reset — KPI dan seluruh insight chart mengikuti filter.
 - **Kualitas data transparan:** panel cakupan nilai valid 2019–2025*, 122 baris flag, koreksi ×1000 4 nilai BB/U 2024, outlier, dan tahun 2025 dipisahkan (prevalensi belum tersedia; sanitasi 100%, posyandu aktif turun 81,6%, IMD 3 daerah turun >30 poin).
 - **Narasi bukan kausalitas:** korelasi dan insight selalu menegaskan asosiasi tingkat wilayah; indikator jumlah absolut diberi catatan ukuran wilayah.
 
@@ -127,14 +129,14 @@ Workflow CI (`.github/workflows/ci.yml`) menjalankan pipeline Python, dry-run ET
 
 ## Laporan, pratinjau UI & notebook EDA
 
-- `reports/ui-preview/` — tangkapan layar dashboard ringkas, mode peta prioritas, laporan lengkap, drawer profil wilayah, dan tampilan seluler
+- `reports/ui-preview/` — `01-dashboard-ringkas.png`, `02-peta-prioritas.png`, `03-laporan-lengkap.png`, `04-profil-wilayah.png`, `05-tampilan-seluler.png`, `06-tren-jumlah-combo.png`, `07-filter-kota-kpi.png`, `08-laporan-prioritas.png`
 - `reports/ringkasan_eda.md` — laporan EDA lengkap
 - `notebooks/01_wrangling.ipynb`, `notebooks/02_eda.ipynb` — notebook sudah dieksekusi
 - `reports/figures/` (12 PNG), `reports/tables/` (15 CSV), `reports/validasi_wrangling.json`
 
 ## Status verifikasi
 
-- Unit test frontend (Vitest): 20 tes lulus (statistik, Spearman/p-value, KPI, 10 kelompok narasi insight, profil wilayah).
-- E2E (Playwright): 5 skenario lulus (tampilan ringkas + insight, ganti mode peta & tahun, laporan + kualitas 2025 + drawer, filter wilayah, tampilan seluler tanpa overflow).
+- Unit test frontend (Vitest): 23 tes lulus (statistik, Spearman/p-value, KPI default & filter Kota/satu wilayah/kosong, combo tren, kuadran, storytelling, profil wilayah).
+- E2E (Playwright): 6 skenario lulus (tampilan ringkas + KPI + glossary + insight, ganti mode peta & tahun, tab Jumlah combo + klik batang mengganti tahun, laporan + kualitas 2025 + drawer, filter tipe & checkbox wilayah memperbarui KPI, tampilan seluler tanpa overflow).
 - API (pytest): 4 tes lulus (health, envelope + ETag/304, meta/quality/region).
 - Build produksi frontend: lulus (`tsc --noEmit && vite build`); ETL loader lolos `--dry-run`.

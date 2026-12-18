@@ -1,12 +1,7 @@
 import { useMemo, useState } from 'react'
 import type { EChartsCoreOption } from 'echarts/core'
 import type { AreaType, Dashboard, DeterminantKey, Region, ScatterMode } from '../lib/types'
-import {
-  DETERMINANT_GROUPS,
-  FIELD_META,
-  regionMap,
-  scatterRecords,
-} from '../lib/metrics'
+import { DETERMINANT_GROUPS, FIELD_META, GLOSSARY_TEXT, fieldLabelLong, scatterRecords } from '../lib/metrics'
 import { fmtNumber, fmtPct } from '../lib/format'
 import { insightScatter } from '../lib/storytelling'
 import { useECharts } from '../lib/useECharts'
@@ -108,7 +103,7 @@ export function DeterminantScatter({
               ? `${fmtNumber(p.x, 0)}`
               : `${fmtNumber(p.x, 1)}%`
           return `<div style="display:flex;justify-content:space-between;gap:12px"><b>${p.name}</b><span style="color:#6d7268;font-size:9px">${p.year}</span></div>
-            <div style="margin-top:4px;font-size:11px;color:#40504d">${meta.label}: <b>${xText}</b></div>
+            <div style="margin-top:4px;font-size:11px;color:#40504d">${fieldLabelLong(determinant)}: <b>${xText}</b></div>
             <div style="font-size:11px;color:#40504d">Prevalensi stunting: <b>${fmtPct(p.y, 2)}</b></div>
             <div style="margin-top:5px;font-size:9px;color:#6d7268">Klik untuk profil wilayah</div>`
         },
@@ -176,7 +171,7 @@ export function DeterminantScatter({
         },
       ],
     }
-  }, [points, determinant, meta, activeCode, compact, fullscreen, mode])
+  }, [points, determinant, meta, activeCode, compact, fullscreen, mode, fieldLabelLong])
 
   const { containerRef } = useECharts(option, (event) => {
     const code = event.data?.code
@@ -184,7 +179,7 @@ export function DeterminantScatter({
   })
 
   const options = DETERMINANT_GROUPS.flatMap((group) =>
-    group.keys.map((key) => ({ value: key, label: FIELD_META[key].label, group: group.label })),
+    group.keys.map((key) => ({ value: key, label: fieldLabelLong(key), group: group.label })),
   )
 
   return (
@@ -197,13 +192,13 @@ export function DeterminantScatter({
       subtitle={
         compact
           ? undefined
-          : `${meta.label} vs prevalensi stunting pada ${mode === 'pooled' ? 'panel 2019–2024' : `tahun ${year}`}. Garis putus-putus = arah umum (regresi OLS deskriptif). Korelasi bukan sebab-akibat.`
+          : `${fieldLabelLong(determinant)} vs prevalensi stunting pada ${mode === 'pooled' ? 'panel 2019–2024' : `tahun ${year}`}. Garis putus-putus = arah umum (regresi OLS deskriptif). Korelasi bukan sebab-akibat. ${GLOSSARY_TEXT}.`
       }
       actions={
         <FilterSelect
           label="Indikator determinan"
           value={determinant}
-          display={meta.label}
+          display={meta.abbr ?? meta.label}
           options={options}
           onChange={(value) => onDeterminantChange(value as DeterminantKey)}
           size="sm"

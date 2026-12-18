@@ -18,15 +18,57 @@ import {
 const dashboard = dashboardJson as unknown as Dashboard
 
 describe('narasi KPI dan tren', () => {
-  it('KPI 2024 menghitung median, total, prioritas, dan median posyandu', () => {
+  it('KPI 2024 menghitung median, total, prioritas, dan jumlah posyandu aktif', () => {
     const kpi = kpiSummary(dashboard, 2024)
+    expect(kpi.scopeCount).toBe(27)
     expect(kpi.medianPrevalence).toBeCloseTo(3.58, 2)
     expect(kpi.prevalenceDelta).toBeCloseTo(0.18, 2)
+    expect(kpi.previousMedianPrevalence).toBeCloseTo(3.4, 2)
     expect(kpi.totalCount).toBe(152048)
     expect(kpi.countDeltaPct).toBeCloseTo(14.64, 1)
     expect(kpi.priorityCount).toBe(10)
-    expect(kpi.medianPosyanduRatio).toBeCloseTo(1, 4)
-    expect(kpi.posyanduDeltaPp).toBeCloseTo(0.94, 2)
+    expect(kpi.posyanduAktifTotal).toBe(52226)
+    expect(kpi.previousPosyanduAktifTotal).toBe(49252)
+    expect(kpi.posyanduAktifDelta).toBe(2974)
+    expect(kpi.validPosyanduCount).toBe(27)
+  })
+
+  it('KPI mengikuti filter tipe wilayah Kota', () => {
+    const allCodes = new Set(dashboard.regions.map((region) => region.code))
+    const kpi = kpiSummary(dashboard, 2024, 'kota', allCodes)
+    expect(kpi.scopeCount).toBe(9)
+    expect(kpi.medianPrevalence).toBeCloseTo(5.85, 2)
+    expect(kpi.prevalenceDelta).toBeCloseTo(0.86, 2)
+    expect(kpi.totalCount).toBe(28894)
+    expect(kpi.previousTotalCount).toBe(22263)
+    expect(kpi.priorityCount).toBe(2)
+    expect(kpi.posyanduAktifTotal).toBe(7836)
+    expect(kpi.previousPosyanduAktifTotal).toBe(7613)
+    expect(kpi.posyanduAktifDelta).toBe(223)
+  })
+
+  it('KPI mengikuti filter checkbox satu wilayah dan kosong', () => {
+    const single = kpiSummary(dashboard, 2024, 'all', new Set(['3278']))
+    expect(single.scopeCount).toBe(1)
+    expect(single.medianPrevalence).toBeCloseTo(17.08, 2)
+    expect(single.totalCount).toBe(7190)
+    expect(single.priorityCount).toBe(1)
+    expect(single.posyanduAktifTotal).toBe(913)
+
+    const empty = kpiSummary(dashboard, 2024, 'all', new Set())
+    expect(empty.scopeCount).toBe(0)
+    expect(empty.medianPrevalence).toBeNull()
+    expect(empty.totalCount).toBeNull()
+    expect(empty.priorityCount).toBeNull()
+    expect(empty.posyanduAktifTotal).toBeNull()
+  })
+
+  it('insight tren jumlah mengikuti filter wilayah', () => {
+    const allCodes = new Set(dashboard.regions.map((region) => region.code))
+    const result = insightTrend(dashboard, 2024, 'count', 'kota', allCodes)
+    expect(result.body).toContain('28.894')
+    expect(result.body).toContain('9 wilayah terfilter')
+    expect(result.body).toContain('2025')
   })
 
   it('narasi tren prevalensi menyebut titik terendah 2023 dan kenaikan 2024', () => {

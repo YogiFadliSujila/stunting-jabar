@@ -1,15 +1,32 @@
 import { useMemo, useState } from 'react'
 import type { EChartsCoreOption } from 'echarts/core'
 import type { Insight, Region, StuntingRecord } from '../lib/types'
-import { QUADRANTS, formatFieldValue, quadrantForValues, thresholdsFor, type QuadrantKey } from '../lib/metrics'
+import { JENIS_COLORS } from '../lib/colors'
+import {
+  QUADRANTS,
+  formatFieldValue,
+  quadrantForValues,
+  thresholdsFor,
+  type QuadrantKey,
+} from '../lib/metrics'
+import { cn } from '../lib/cn'
+import { fmtCompact, fmtNumber, fmtPct } from '../lib/format'
 import { useECharts } from '../lib/useECharts'
 import { ChartCard, EmptyState, LegendDots, SegmentedControl } from './ui'
-import { fmtCompact, fmtNumber, fmtPct } from '../lib/format'
 
-const QUADRANT_ORDER: QuadrantKey[] = ['priority', 'prevalence', 'burden', 'lower']
+const LOG_TICKS = [500, 1000, 2000, 5000, 10000, 20000, 50000]
+
+function formatCountTick(value: number): string {
+  if (value >= 1000) {
+    const inThousands = value / 1000
+    return `${Number.isInteger(inThousands) ? fmtNumber(inThousands, 0) : fmtNumber(inThousands, 1)} rb`
+  }
+  return fmtNumber(value, 0)
+}
 
 export function QuadrantChart({
   records,
+  allRecords,
   regions,
   year,
   onSelectRegion,
@@ -20,6 +37,8 @@ export function QuadrantChart({
   onExpand,
 }: {
   records: StuntingRecord[]
+  /** Semua 27 kab/kota tahun terpilih; dipakai untuk ambang median provinsi. */
+  allRecords: StuntingRecord[]
   regions: Region[]
   year: number
   onSelectRegion: (code: string) => void
@@ -31,7 +50,8 @@ export function QuadrantChart({
 }) {
   const [scale, setScale] = useState<'log' | 'linear'>('log')
   const regionByCode = useMemo(() => new Map(regions.map((region) => [region.code, region])), [regions])
-  const thresholds = useMemo(() => thresholdsFor(records), [records])
+  const thresholds = useMemo(() => thresholdsFor(allRecords), [allRecords])
+
   const points = useMemo(() => {
     return records
       .map((record) => {
@@ -43,6 +63,7 @@ export function QuadrantChart({
           code: record.code,
           name: region.shortName,
           shortName: region.shortName,
+          type: region.type,
           prevalence: record.stuntingPrevalence,
           count: record.stuntingCount,
           quadrant,
@@ -51,25 +72,28 @@ export function QuadrantChart({
       .filter((entry): entry is NonNullable<typeof entry> => entry !== null)
   }, [records, regionByCode, thresholds])
 
+  const priorityPoints = useMemo(
+    () => points.filter((point) => point.quadrant === 'priority').sort((a, b) => b.prevalence - a.prevalence),
+    [points],
+  )
+  const priorityCodes = useMemo(() => new Set(points.filter((point) => point.quadrant === 'priority').map((point) => point.code)), [points])
+  const priorityRank = useMemo(() => new Map(priorityPoints.map((point, index) => [point.code, index])), [priorityPoints])
+  const priorityCount = priorityPoints.length
+  const isCompactChart = compact && !fullscreen
+
   const option = useMemo<EChartsCoreOption>(() => {
     if (!points.length || thresholds.medianPrevalence === null || thresholds.medianCount === null) return {}
     const maxX = Math.max(...points.map((point) => point.prevalence))
-    const minX = Math.min(...points.map((point) => point.prevalence))
-    const countVals = points.map((point) => point.count)
-    const maxY = Math.max(...countVals)
-    const minY = Math.min(...countVals)
-    const xMin = Math.max(0, Math.floor((minX - 0.8) * 10) / 10)
-    const xMax = Math.ceil((maxX + 1.2) * 10) / 10
-    const priorityLabelCodes = new Set(
-      points
-        .filter((point) => point.quadrant === 'priority')
-        .sort((a, b) => b.prevalence - a.prevalence)
-        .slice(0, 5)
-        .map((point) => point.code),
-    )
+    const maxCount = Math.max(...points.map((point) => point.count))
+    const xMax = Math.max(20, Math.ceil((maxX + 0.4) / 2.5) * 2.5)
+    const logMax = maxCount > 25000 ? 50000 : maxCount > 12000 ? 25000 : 50000
+    const logTicks = LOG_TICKS.filter((tick) => tick <= logMax)
+    const isCompactChart = compact && !fullscreen
+    const labelFont = isCompactChart ? 7.3 : 9.2
+
     return {
       animationDuration: 320,
-      grid: { left: 8, right: 16, top: 14, bottom: 8, containLabel: true },
+      grid: { left: 6, right: 12, top: 8, bottom: 6, containLabel: true },
       tooltip: {
         trigger: 'item',
         backgroundColor: '#fbf8f1',
@@ -81,87 +105,154 @@ export function QuadrantChart({
           const point = points.find((entry) => entry.code === params?.data?.code)
           if (!point) return ''
           const q = QUADRANTS[point.quadrant]
-          return `<div style="font-weight:700;margin-bottom:4px">${point.name}</div>
+          const jenisLabel = point.type === 'kota' ? 'Kota' : 'Kabupaten'
+          const jenisColor = JENIS_COLORS[point.type]
+          return `<div style="display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:4px">
+              <span style="font-weight:700">${point.name}</span>
+              <span style="display:inline-flex;align-items:center;gap:4px;font-size:9px;color:#6d7268"><span style="width:7px;height:7px;border-radius:999px;background:${jenisColor};display:inline-block"></span>${jenisLabel}</span>
+            </div>
             <div style="font-size:15px;font-weight:700">${fmtPct(point.prevalence, 2)}</div>
             <div style="font-size:10px;color:#6d7268">${fmtNumber(point.count, 0)} balita stunting</div>
             <div style="margin-top:5px;display:inline-block;border-radius:999px;padding:2px 7px;font-size:9px;font-weight:700;color:#fff;background:${q.color}">${q.label}</div>
-            <div style="margin-top:6px;font-size:9px;color:#6d7268">Klik untuk profil wilayah</div>`
+            <div style="margin-top:6px;font-size:9px;color:#6d7268">Median provinsi: ${fmtPct(thresholds.medianPrevalence, 2)} · ${fmtNumber(thresholds.medianCount, 0)} balita</div>
+            <div style="margin-top:5px;font-size:9px;color:#6d7268">Klik untuk profil wilayah</div>`
         },
       },
       xAxis: {
         type: 'value',
-        min: xMin,
+        min: 0,
         max: xMax,
-        name: 'Prevalensi (%)',
+        interval: 2.5,
+        name: `Persentase balita stunting ${year} (%)`,
         nameLocation: 'middle',
-        nameGap: compact && !fullscreen ? 22 : 26,
-        nameTextStyle: { color: '#6d7268', fontSize: compact && !fullscreen ? 8.5 : 10, fontFamily: 'Inter Variable, Inter, sans-serif' },
-        axisLabel: { color: '#6d7268', fontSize: compact && !fullscreen ? 8 : 9.5, formatter: (value: number) => `${value}%` },
+        nameGap: isCompactChart ? 20 : 26,
+        nameTextStyle: {
+          color: '#40504d',
+          fontSize: isCompactChart ? 8 : 10,
+          fontWeight: 600,
+          fontFamily: 'Inter Variable, Inter, sans-serif',
+        },
+        axisLabel: {
+          color: '#6d7268',
+          fontSize: isCompactChart ? 7.4 : 9.5,
+          hideOverlap: true,
+          formatter: (value: number) => `${fmtNumber(value, Number.isInteger(value) ? 0 : 1)}%`,
+        },
         splitLine: { lineStyle: { color: '#e9e2d6', type: 'dashed' } },
         axisLine: { lineStyle: { color: '#d5ccbd' } },
       },
-      yAxis: {
-        type: scale,
-        min: scale === 'log' ? Math.max(100, Math.pow(10, Math.floor(Math.log10(Math.max(1, minY))))) : 0,
-        max: scale === 'log' ? Math.pow(10, Math.ceil(Math.log10(Math.max(10, maxY * 1.15)))) : maxY * 1.15,
-        name: scale === 'log' ? 'Jumlah balita (log)' : 'Jumlah balita',
-        nameTextStyle: { color: '#6d7268', fontSize: compact && !fullscreen ? 8.5 : 10, fontFamily: 'Inter Variable, Inter, sans-serif' },
-        axisLabel: {
-          color: '#6d7268',
-          fontSize: compact && !fullscreen ? 8 : 9.5,
-          formatter: (value: number) => (value >= 1000 ? `${fmtNumber(value / 1000, 0)} rb` : fmtNumber(value, 0)),
-        },
-        splitLine: { lineStyle: { color: '#e9e2d6', type: 'dashed' } },
-        axisLine: { show: false },
-      },
+      yAxis:
+        scale === 'log'
+          ? {
+              type: 'log',
+              min: 300,
+              max: logMax,
+              name: `Jumlah balita stunting ${year}\n(skala log; ribuan)`,
+              nameLocation: 'middle',
+              nameGap: isCompactChart ? 30 : 42,
+              nameTextStyle: {
+                color: '#40504d',
+                fontSize: isCompactChart ? 7.8 : 10,
+                fontWeight: 600,
+                lineHeight: isCompactChart ? 10 : 13,
+                fontFamily: 'Inter Variable, Inter, sans-serif',
+              },
+              axisLabel: {
+                color: '#6d7268',
+                fontSize: isCompactChart ? 7.4 : 9.5,
+                customValues: logTicks,
+                formatter: (value: number) => formatCountTick(value),
+              },
+              splitLine: { lineStyle: { color: '#e9e2d6', type: 'dashed' } },
+              axisLine: { show: false },
+            }
+          : {
+              type: 'value',
+              min: 0,
+              max: Math.ceil((maxCount * 1.12) / 5000) * 5000,
+              splitNumber: 4,
+              name: `Jumlah balita stunting ${year}\n(ribuan)`,
+              nameLocation: 'middle',
+              nameGap: isCompactChart ? 30 : 42,
+              nameTextStyle: {
+                color: '#40504d',
+                fontSize: isCompactChart ? 7.8 : 10,
+                fontWeight: 600,
+                lineHeight: isCompactChart ? 10 : 13,
+                fontFamily: 'Inter Variable, Inter, sans-serif',
+              },
+              axisLabel: {
+                color: '#6d7268',
+                fontSize: isCompactChart ? 7.4 : 9.5,
+                formatter: (value: number) => (value >= 1000 ? `${fmtNumber(value / 1000, 0)} rb` : fmtNumber(value, 0)),
+              },
+              splitLine: { lineStyle: { color: '#e9e2d6', type: 'dashed' } },
+              axisLine: { show: false },
+            },
       series: [
         {
           type: 'scatter',
-          data: points.map((point) => ({
-            name: point.name,
-            code: point.code,
-            value: [point.prevalence, point.count],
-            quadrant: point.quadrant,
-            itemStyle: {
-              color: QUADRANTS[point.quadrant].color,
-              borderColor: activeCode === point.code ? '#182c2b' : '#ffffff',
-              borderWidth: activeCode === point.code ? 2 : 0.9,
-              opacity: 0.88,
-            },
-            label: {
-              show: !compact && priorityLabelCodes.has(point.code),
-              formatter: point.shortName,
-              position: 'top',
-              distance: 4,
-              color: '#40504d',
-              fontSize: 8.5,
-              fontFamily: 'Inter Variable, Inter, sans-serif',
-            },
-          })),
-          symbolSize: (value: any, params: any) => {
-            const q = params?.data?.quadrant as QuadrantKey | undefined
-            return q === 'priority' ? (compact && !fullscreen ? 11 : 13) : compact && !fullscreen ? 8 : 10
+          data: points.map((point) => {
+            const isPriority = priorityCodes.has(point.code)
+            const rank = priorityRank.get(point.code)
+            const showLabel =
+              activeCode === point.code || (isPriority && (!isCompactChart || (rank !== undefined && rank < 3)))
+            return {
+              name: point.name,
+              code: point.code,
+              value: [point.prevalence, point.count],
+              quadrant: point.quadrant,
+              itemStyle: {
+                color: JENIS_COLORS[point.type],
+                borderColor: activeCode === point.code ? '#182c2b' : isPriority ? '#182c2b' : '#ffffff',
+                borderWidth: activeCode === point.code ? 2.2 : isPriority ? 1.1 : 0.9,
+                opacity: 0.94,
+              },
+              label: {
+                show: showLabel,
+                formatter: point.shortName,
+                position: 'top',
+                distance: 3,
+                color: '#40504d',
+                fontSize: labelFont,
+                fontWeight: isPriority ? 600 : 400,
+                fontFamily: 'Inter Variable, Inter, sans-serif',
+              },
+            }
+          }),
+          symbolSize: (_value: any, params: any) => {
+            const code = params?.data?.code as string | undefined
+            const isPriority = code ? priorityCodes.has(code) : false
+            if (activeCode && code === activeCode) return isCompactChart ? 11 : 15
+            return isCompactChart ? (isPriority ? 8.5 : 7.5) : isPriority ? 13 : 11
           },
-          labelLayout: { moveOverlap: 'shiftY' },
-          emphasis: { scale: 1.25, label: { show: true, color: '#182c2b', fontSize: 9 } },
+          labelLayout: { moveOverlap: 'shiftY', hideOverlap: false },
+          emphasis: { scale: 1.2, label: { show: true, color: '#182c2b', fontSize: isCompactChart ? 8 : 10, fontWeight: 700 } },
           markLine: {
             silent: true,
             symbol: 'none',
             animation: false,
-            lineStyle: { color: '#9ca3af', type: 'dashed', width: 1.1 },
+            lineStyle: { color: '#6d7268', type: 'dashed', width: 1.2 },
             label: { show: false },
             data: [{ xAxis: thresholds.medianPrevalence }, { yAxis: thresholds.medianCount }],
           },
           cursor: 'pointer',
+          z: 3,
         },
       ],
     }
-  }, [points, thresholds, scale, activeCode, compact, fullscreen])
+  }, [points, thresholds, scale, activeCode, compact, fullscreen, priorityCodes, priorityRank, isCompactChart, year])
 
   const { containerRef } = useECharts(option, (event) => {
     const code = event.data?.code
     if (typeof code === 'string') onSelectRegion(code)
   })
+
+  const chipBase =
+    'pointer-events-none absolute max-w-[42%] rounded-md border px-1.5 py-1 text-[7.4px] font-medium leading-[1.25] 2xl:text-[8.5px]'
+  const neutralChip = 'border-line-soft bg-white/80 text-ink-soft'
+  const warmChip = 'border-amber/35 bg-amber-soft/70 text-ink'
+  const caption = `Garis putus-putus = median 27 kab/kota (prevalensi ${fmtPct(thresholds.medianPrevalence, 2)}%; jumlah ${fmtNumber(thresholds.medianCount, 0)}). Kuadran kanan-atas (${priorityCount} daerah) diberi label prioritas.`
 
   return (
     <ChartCard
@@ -173,8 +264,9 @@ export function QuadrantChart({
       subtitle={
         compact
           ? undefined
-          : 'Garis putus-putus = median wilayah terfilter. Kuadran kanan-atas adalah daerah dengan prevalensi dan beban absolut sama-sama tinggi.'
+          : `Kuadran prioritas: prevalensi vs beban absolut stunting, ${year}. Warna titik mengikuti jenis wilayah; label hanya untuk daerah prioritas (di atas median provinsi).`
       }
+      caption={compact ? undefined : caption}
       actions={
         <SegmentedControl
           value={scale}
@@ -189,22 +281,60 @@ export function QuadrantChart({
       }
       bodyClassName="flex min-h-0 flex-col"
     >
-      <div className="mb-1.5 flex shrink-0 flex-wrap items-center justify-between gap-1.5">
-        <LegendDots
-          items={QUADRANT_ORDER.map((key) => ({ label: QUADRANTS[key].label, color: QUADRANTS[key].color }))}
-          className="gap-x-2.5 gap-y-1 text-[9px] 2xl:text-[10px]"
-        />
-        <span className="hidden text-[9px] text-muted sm:inline tnum">
-          median {fmtPct(thresholds.medianPrevalence, 2)} · {fmtCompact(thresholds.medianCount)}
+      <div className="mb-1.5 flex shrink-0 flex-wrap items-center justify-between gap-x-2 gap-y-1">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+          <LegendDots
+            items={[
+              { label: 'Kabupaten', color: JENIS_COLORS.kabupaten },
+              { label: 'Kota', color: JENIS_COLORS.kota },
+            ]}
+            className="gap-x-2.5 gap-y-1 text-[9px] 2xl:text-[10px]"
+          />
+          <span className="hidden items-center gap-1 text-[9px] text-muted sm:inline-flex">
+            <span className="h-2 w-2 rounded-full border border-ink bg-white" />{' '}
+            {isCompactChart ? 'label = 3 prioritas teratas' : 'label = seluruh prioritas'}
+          </span>
+        </div>
+        <span className="tnum text-[9px] text-muted">
+          median {fmtPct(thresholds.medianPrevalence, 2)}% · {fmtCompact(thresholds.medianCount)}
         </span>
       </div>
       {points.length ? (
         <div
-          ref={containerRef}
-          className={fullscreen || compact ? 'min-h-0 w-full flex-1' : 'h-[420px] w-full'}
-          role="img"
-          aria-label={`Kuadran prioritas ${year}`}
-        />
+          className={cn(
+            'relative min-h-0 w-full',
+            fullscreen || compact ? 'flex-1' : 'h-[470px]',
+          )}
+        >
+          <div
+            ref={containerRef}
+            className="h-full min-h-[210px] w-full"
+            role="img"
+            aria-label={`Kuadran prioritas ${year}`}
+          />
+          <div className="pointer-events-none absolute inset-0">
+            <span className={cn(chipBase, neutralChip, 'left-[46px] top-1.5')}>
+              Prevalensi rendah
+              <br />
+              beban tinggi
+            </span>
+            <span className={cn(chipBase, warmChip, 'right-2 top-1.5 text-right')}>
+              Prevalensi tinggi
+              <br />
+              beban tinggi
+            </span>
+            <span className={cn(chipBase, neutralChip, 'bottom-[30px] left-[46px]')}>
+              Prevalensi rendah
+              <br />
+              beban rendah
+            </span>
+            <span className={cn(chipBase, neutralChip, 'bottom-[30px] right-2 text-right')}>
+              Prevalensi tinggi
+              <br />
+              beban rendah
+            </span>
+          </div>
+        </div>
       ) : (
         <EmptyState title="Data kuadran belum tersedia" body="Tidak ada daerah dengan prevalensi dan jumlah balita stunting yang valid pada filter ini." />
       )}

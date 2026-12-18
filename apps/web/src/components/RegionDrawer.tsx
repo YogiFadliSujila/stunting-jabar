@@ -5,6 +5,7 @@ import {
   FIELD_META,
   HEATMAP_KEYS,
   QUADRANTS,
+  fieldLabelLong,
   formatFieldValue,
   previousSelectableYear,
   provinceValue,
@@ -16,7 +17,7 @@ import {
 import { regionNarrative } from '../lib/storytelling'
 import { cn } from '../lib/cn'
 import { fmtCompact, fmtNumber, fmtPct, fmtRatio } from '../lib/format'
-import { Badge, FlagBadge, Sparkline } from './ui'
+import { Badge, FlagBadge, GlossaryNote, Sparkline } from './ui'
 
 const KEY_INDICATORS: FieldKey[] = [
   'stuntingPrevalence',
@@ -214,7 +215,7 @@ export function RegionDrawer({
                   return (
                     <div key={gap.key} className="rounded-lg border border-line-soft bg-white/40 p-2.5">
                       <div className="flex items-baseline justify-between gap-2">
-                        <span className="text-[11px] font-semibold text-ink">{FIELD_META[gap.key].label}</span>
+                        <span className="text-[11px] font-semibold text-ink">{fieldLabelLong(gap.key)}</span>
                         <span className="tnum text-[10px] text-ink-soft">
                           {formatValue(gap.key, gap.raw)} <span className="text-muted">vs {formatValue(gap.key, gap.provinceMedian)} Jabar</span>
                         </span>
@@ -238,7 +239,7 @@ export function RegionDrawer({
             <p className="mt-3 text-[10px] leading-relaxed text-muted">
               Relatif lebih baik:{' '}
               <span className="font-semibold text-ink-soft">
-                {narrative.strengths.map((entry) => FIELD_META[entry.key].label).join(', ')}
+                {narrative.strengths.map((entry) => fieldLabelLong(entry.key)).join(', ')}
               </span>
               .
             </p>
@@ -266,7 +267,7 @@ export function RegionDrawer({
                     return (
                       <tr key={key} className="bg-white/20">
                         <td className="px-2 py-1.5 text-ink-soft">
-                          {meta.label}
+                          {fieldLabelLong(key)}
                           {isCount ? <span className="ml-1 text-[8px] text-muted">(total Jabar)</span> : null}
                         </td>
                         <td className="tnum px-2 py-1.5 text-right font-semibold text-ink">{formatValue(key, value)}</td>
@@ -305,7 +306,8 @@ export function RegionDrawer({
             </ul>
           </div>
 
-          <p className="mt-5 border-t border-line-soft pt-2 text-[8.5px] leading-relaxed text-muted">
+          <GlossaryNote className="mt-5 border-t border-line-soft pt-3" />
+          <p className="mt-2 border-t border-line-soft pt-2 text-[8.5px] leading-relaxed text-muted">
             Profil ini dihasilkan dari aturan data, bukan diagnosis individual. Selalu periksa definisi, flag kualitas, dan keterbatasan
             di bagian Metodologi sebelum mengutip angka.
           </p>

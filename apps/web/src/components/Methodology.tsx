@@ -93,6 +93,10 @@ export function Methodology({ dashboard }: { dashboard: Dashboard }) {
         <Detail title="2. Definisi, formula, dan agregasi" icon={<Scale className="h-3.5 w-3.5" />}>
           <ul className="list-disc space-y-1.5 pl-4">
             <li>
+              <b>Singkatan:</b> <b>BBLR</b> = Berat Badan Lahir Rendah; <b>IMD</b> = Inisiasi Menyusu Dini; <b>BB/U</b> = Berat Badan
+              menurut Umur. <i>Balita kurang gizi BB/U</i> berarti berat badan kurang menurut umur (underweight).
+            </li>
+            <li>
               <b>Prevalensi stunting</b> = persentase balita stunting dari dataset <code>od_17148</code>; <b>jumlah balita stunting</b> dari
               dataset jumlah balita stunting. Keduanya bukan angka survei SSGI/SKI.
             </li>
@@ -101,7 +105,13 @@ export function Methodology({ dashboard }: { dashboard: Dashboard }) {
               <b>tidak terbobot</b>—tidak ada bobot populasi balita di dashboard ini.
             </li>
             <li>
-              <b>Daerah prioritas</b> = prevalensi dan jumlah balita stunting sama-sama di atas median 27 kab/kota pada tahun terpilih.
+              <b>KPI mengikuti filter:</b> saat filter tipe wilayah/checkbox wilayah aktif, KPI 1–2 dan 4 dihitung dari wilayah terfilter
+              (delta terhadap tahun sebelumnya pada wilayah yang sama). <b>Jumlah posyandu aktif</b> = total posyandu aktif wilayah
+              terfilter (nilai valid); <b>rasio posyandu aktif</b> = posyandu aktif dibagi total posyandu.
+            </li>
+            <li>
+              <b>Daerah prioritas</b> = wilayah terfilter yang prevalensi dan jumlah balita stunting-nya sama-sama di atas median 27
+              kab/kota pada tahun terpilih (ambang provinsi tetap, konsisten dengan peta dan kuadran).
             </li>
             <li>
               <b>z arah-terkoreksi</b> pada heatmap: z-score indikator yang dibalik bila semakin tinggi semakin baik (ASI, IMD, sanitasi,
