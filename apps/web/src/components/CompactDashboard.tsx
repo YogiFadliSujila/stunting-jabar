@@ -178,7 +178,7 @@ export function CompactDashboard({
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-teal">
-              Tugas Visualisasi Data (2026)
+              Tugas Visualisasi Data (2026) - Kelompok 4
             </p>
             <h1 className="max-w-[54rem] text-[22px] font-bold leading-[1.15] tracking-[-0.015em] text-ink sm:text-[26px] 2xl:text-[32px]">
               Dashboard Peta Risiko Stunting Jawa Barat
