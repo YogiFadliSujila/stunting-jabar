@@ -135,7 +135,6 @@ export function ReportView({
   onCompact: () => void
   onRefresh: () => void
 }) {
-  const identity = dashboard.meta.identity
   const years = availableYears(dashboard)
   const allRecords = useMemo(() => yearRecords(dashboard, year), [dashboard, year])
   const previousYear = useMemo(() => previousSelectableYear(dashboard, year), [dashboard, year])
@@ -211,17 +210,11 @@ export function ReportView({
 
         <div className="grid gap-8 py-9 lg:grid-cols-[1.55fr_0.45fr] lg:items-end lg:py-12">
           <div>
-            <p className="eyebrow mb-3">
-              Mata Kuliah {identity.course} · {identity.group}
-            </p>
+            <p className="eyebrow mb-3">Tugas Visualisasi Data (2026)</p>
             <h1 className="max-w-4xl font-display text-[2.6rem] font-bold leading-[0.98] tracking-[-0.035em] text-ink sm:text-6xl lg:text-[4.6rem]">
               Peta <span className="italic text-teal">Risiko</span> Stunting
               <span className="block text-ink/85">Jawa Barat</span>
             </h1>
-            <p className="mt-5 max-w-2xl text-sm leading-relaxed text-ink-soft sm:text-[0.95rem]">
-              {identity.group}: {identity.members.join(' · ')}
-              <span className="mt-1 block text-xs text-muted">Dosen Pengampu: {identity.lecturer}</span>
-            </p>
             <div className="mt-5 flex flex-wrap items-center gap-2">
               <Badge tone="teal">
                 <Database className="h-3 w-3" aria-hidden="true" />
@@ -480,7 +473,7 @@ export function ReportView({
               agregat; bukan diagnosis individual dan bukan pengganti verifikasi metadata resmi.
             </p>
             <p className="mt-2 text-[10px] font-semibold text-ink-soft">
-              Mata Kuliah {identity.course} · {identity.group} · {identity.members.join(' · ')} · Dosen Pengampu: {identity.lecturer}
+              Tugas Visualisasi Data (2026)
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <Badge tone="teal">

@@ -188,17 +188,13 @@ export function Methodology({ dashboard }: { dashboard: Dashboard }) {
           </div>
         </Detail>
 
-        <Detail title="6. Identitas, atribusi, dan lisensi" icon={<BookOpen className="h-3.5 w-3.5" />}>
+        <Detail title="6. Atribusi dan lisensi" icon={<BookOpen className="h-3.5 w-3.5" />}>
           <div className="flex flex-wrap items-start gap-3">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-ink text-paper">
               <Users className="h-4 w-4" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-[11px] font-bold text-ink">
-                Mata Kuliah {meta.identity.course} · {meta.identity.group}
-              </p>
-              <p className="mt-0.5 text-[10.5px] text-ink-soft">{meta.identity.members.join(' · ')}</p>
-              <p className="mt-0.5 text-[10.5px] text-muted">Dosen Pengampu: {meta.identity.lecturer}</p>
+              <p className="text-[11px] font-bold text-ink">Tugas Visualisasi Data (2026)</p>
             </div>
           </div>
           <div className="mt-3 border-t border-line-soft pt-3">

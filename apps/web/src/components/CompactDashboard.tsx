@@ -106,7 +106,6 @@ export function CompactDashboard({
 }) {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [expanded, setExpanded] = useState<ExpandedKey | null>(null);
-  const identity = dashboard.meta.identity;
   const years = availableYears(dashboard);
   const allRecords = useMemo(
     () => yearRecords(dashboard, year),
@@ -179,17 +178,11 @@ export function CompactDashboard({
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-teal">
-              Mata Kuliah {identity.course} · {identity.group}
+              Tugas Visualisasi Data (2026)
             </p>
             <h1 className="max-w-[54rem] text-[22px] font-bold leading-[1.15] tracking-[-0.015em] text-ink sm:text-[26px] 2xl:text-[32px]">
               Dashboard Peta Risiko Stunting Jawa Barat
             </h1>
-            <p className="mt-2 text-xs font-medium text-ink-soft sm:text-sm 2xl:text-[15px]">
-              {identity.group}: {identity.members.join(" · ")}
-            </p>
-            <p className="mt-0.5 text-[11px] text-muted sm:text-xs">
-              Dosen Pengampu: {identity.lecturer}
-            </p>
           </div>
           <div className="flex flex-wrap items-center gap-2.5">
             <button

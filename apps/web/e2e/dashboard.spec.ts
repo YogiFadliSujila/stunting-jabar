@@ -93,15 +93,10 @@ test("compact dashboard renders identity, KPI final, 8 chart canvases, glossary,
   page,
 }) => {
   await openDashboard(page);
-  await expect(page.getByText("Mata Kuliah Visualisasi Data")).toBeVisible();
-  await expect(
-    page.getByText(
-      "Kelompok 4: Yogi Fadli Sujila · Risna Febriana · Aulia Hassanah · Azfa Mahardika · M. Rafi Rendhani",
-    ),
-  ).toBeVisible();
-  await expect(
-    page.getByText("Dosen Pengampu: Irfan Fadil S.Kom., M.Kom."),
-  ).toBeVisible();
+  await expect(page.getByText("Tugas Visualisasi Data (2026)")).toBeVisible();
+  await expect(page.getByText(/Mata Kuliah Visualisasi Data/)).toHaveCount(0);
+  await expect(page.getByText(/Risna Febriana|Aulia Hassanah|Azfa Mahardika/)).toHaveCount(0);
+  await expect(page.getByText(/Dosen Pengampu/)).toHaveCount(0);
 
   // Empat KPI final
   await expect(
