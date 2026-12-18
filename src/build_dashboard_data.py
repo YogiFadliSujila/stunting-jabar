@@ -74,8 +74,14 @@ FLAG_LABELS = {
 IDENTITY = {
     "course": "Visualisasi Data",
     "group": "Kelompok 4",
-    "members": ["Yogi Fadli", "Sujila Fadhli", "Fadil Yoga", "Gifa Giyala", "Lila Jidala"],
-    "lecturer": "Irfan Fadil",
+    "members": [
+        "Yogi Fadli Sujila",
+        "Risna Febriana",
+        "Aulia Hassanah",
+        "Azfa Mahardika",
+        "M. Rafi Rendhani",
+    ],
+    "lecturer": "Irfan Fadil S.Kom., M.Kom.",
 }
 
 

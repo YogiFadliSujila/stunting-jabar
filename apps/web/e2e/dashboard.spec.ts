@@ -303,7 +303,7 @@ test("report view exposes sections, quality 2025, methodology, and region drawer
   page,
 }) => {
   await openDashboard(page);
-  await page.getByRole("button", { name: /Laporan lengkap/i }).click();
+  await page.getByRole("button", { name: /Baca metodologi & kualitas data/i }).click();
   await expect(
     page.getByRole("heading", { name: /Peta Risiko Stunting Jawa Barat/i }),
   ).toBeVisible();

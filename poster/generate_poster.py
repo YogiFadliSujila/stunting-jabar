@@ -100,6 +100,11 @@ def ramp_color(stops: list[str], t: float) -> str:
 # ---------------------------------------------------------------------------
 DASH = json.loads(DASH_PATH.read_text(encoding="utf-8"))
 GEO = json.loads(GEO_PATH.read_text(encoding="utf-8"))
+IDENTITY = DASH["meta"]["identity"]
+IDENTITY_GROUP = IDENTITY["group"]
+IDENTITY_COURSE = IDENTITY["course"]
+IDENTITY_MEMBERS = " · ".join(IDENTITY["members"])
+IDENTITY_LECTURER = IDENTITY["lecturer"]
 
 REGION_BY_CODE = {region["code"]: region for region in DASH["regions"]}
 PROVINCE_BY_YEAR = {row["year"]: row for row in DASH["province"]}
@@ -965,9 +970,9 @@ def main() -> None:
         5 kabupaten/kota menyerap <b>{fmt_pct(TOP5_SHARE, 1)}</b> beban provinsi.
       </p>
       <div class="identity">
-        <span><strong>Kelompok 4:</strong> Yogi Fadli · Sujila Fadhli · Fadil Yoga · Gifa Giyala · Lila Jidala</span>
+        <span><strong>{esc(IDENTITY_GROUP)}:</strong> {esc(IDENTITY_MEMBERS)}</span>
         <span class="sep"></span>
-        <span>Dosen Pengampu: <strong>Irfan Fadil</strong></span>
+        <span>Dosen Pengampu: <strong>{esc(IDENTITY_LECTURER)}</strong></span>
       </div>
     </div>
     <div class="qr-block">
@@ -1139,7 +1144,7 @@ def main() -> None:
       <div class="footer-mark">S4</div>
       <div>
         <div class="footer-title">Dashboard Stunting Balita Jawa Barat</div>
-        <div class="footer-sub">Kelompok 4 · Mata Kuliah Visualisasi Data · Dosen Pengampu: Irfan Fadil</div>
+        <div class="footer-sub">{esc(IDENTITY_GROUP)} · Mata Kuliah {esc(IDENTITY_COURSE)} · Dosen Pengampu: {esc(IDENTITY_LECTURER)}</div>
       </div>
     </div>
     <div class="footer-links">

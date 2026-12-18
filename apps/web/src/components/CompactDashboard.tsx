@@ -185,7 +185,7 @@ export function CompactDashboard({
               Dashboard Peta Risiko Stunting Jawa Barat
             </h1>
             <p className="mt-2 text-xs font-medium text-ink-soft sm:text-sm 2xl:text-[15px]">
-              {identity.members.join(" · ")}
+              {identity.group}: {identity.members.join(" · ")}
             </p>
             <p className="mt-0.5 text-[11px] text-muted sm:text-xs">
               Dosen Pengampu: {identity.lecturer}

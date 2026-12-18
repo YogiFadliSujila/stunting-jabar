@@ -1,8 +1,8 @@
 # Dashboard Stunting Balita Jawa Barat
 
 Mata Kuliah **Visualisasi Data** · **Kelompok 4**  
-Yogi Fadli · Sujila Fadhli · Fadil Yoga · Gifa Giyala · Lila Jidala  
-Dosen Pengampu: **Irfan Fadil**
+Yogi Fadli Sujila · Risna Febriana · Aulia Hassanah · Azfa Mahardika · M. Rafi Rendhani  
+Dosen Pengampu: **Irfan Fadil S.Kom., M.Kom.**
 
 Dashboard eksploratif untuk memantau prevalensi stunting, beban absolut, prioritas wilayah, determinan, dan kualitas data stunting balita di 27 kabupaten/kota Jawa Barat. Tampilan diadopsi dari UI referensi `contoh-UI` (gaya editorial krem–teal, mode dashboard ringkas dan laporan panjang, ECharts) dengan **12 dataset** proyek dan **narasi insight dinamis di setiap chart**.
 

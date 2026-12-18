@@ -219,7 +219,7 @@ export function ReportView({
               <span className="block text-ink/85">Jawa Barat</span>
             </h1>
             <p className="mt-5 max-w-2xl text-sm leading-relaxed text-ink-soft sm:text-[0.95rem]">
-              {identity.members.join(' · ')}
+              {identity.group}: {identity.members.join(' · ')}
               <span className="mt-1 block text-xs text-muted">Dosen Pengampu: {identity.lecturer}</span>
             </p>
             <div className="mt-5 flex flex-wrap items-center gap-2">

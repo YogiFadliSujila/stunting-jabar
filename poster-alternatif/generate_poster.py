@@ -25,6 +25,11 @@ OUT_DIR = Path(__file__).resolve().parent
 APP_URL = B.APP_URL
 REPO_URL = B.REPO_URL
 YEAR = B.YEAR
+IDENTITY = B.DASH["meta"]["identity"]
+IDENTITY_GROUP = IDENTITY["group"]
+IDENTITY_COURSE = IDENTITY["course"]
+IDENTITY_MEMBERS = " · ".join(IDENTITY["members"])
+IDENTITY_LECTURER = IDENTITY["lecturer"]
 
 # Palette alternatif: forest ink + warm paper + coral/amber
 INK = "#142a28"
@@ -619,11 +624,11 @@ def main() -> None:
         5 kabupaten/kota menyerap <b>{B.fmt_pct(B.TOP5_SHARE, 1)}</b> beban provinsi.
       </p>
       <div class="hero-meta">
-        <div><span>Mata Kuliah</span><b>Visualisasi Data</b></div>
-        <div><span>Kelompok</span><b>Kelompok 4</b></div>
-        <div><span>Dosen Pengampu</span><b>Irfan Fadil</b></div>
+        <div><span>Mata Kuliah</span><b>{B.esc(IDENTITY_COURSE)}</b></div>
+        <div><span>Kelompok</span><b>{B.esc(IDENTITY_GROUP)}</b></div>
+        <div><span>Dosen Pengampu</span><b>{B.esc(IDENTITY_LECTURER)}</b></div>
       </div>
-      <div class="hero-members"><b>Anggota:</b> Yogi Fadli · Sujila Fadhli · Fadil Yoga · Gifa Giyala · Lila Jidala</div>
+      <div class="hero-members"><b>Anggota:</b> {B.esc(IDENTITY_MEMBERS)}</div>
     </div>
     <aside class="hero-aside">
       <div class="qr-wrap">{qr_svg}</div>
@@ -796,7 +801,7 @@ def main() -> None:
         <div class="footer-mark">S4</div>
         <div>
           <div class="footer-title">Dashboard Stunting Balita Jawa Barat</div>
-          <div class="footer-sub">Kelompok 4 · Mata Kuliah Visualisasi Data · Dosen Pengampu: Irfan Fadil</div>
+          <div class="footer-sub">{B.esc(IDENTITY_GROUP)} · Mata Kuliah {B.esc(IDENTITY_COURSE)} · Dosen Pengampu: {B.esc(IDENTITY_LECTURER)}</div>
         </div>
       </div>
       <div class="footer-links">

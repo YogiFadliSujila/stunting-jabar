@@ -1,6 +1,6 @@
 # Poster A3 — Dashboard Stunting Balita Jawa Barat 2024
 
-Folder ini berisi poster infografis A3 portrait (297 × 420 mm) dari proyek **Dashboard Stunting Balita Jawa Barat** — Kelompok 4, Mata Kuliah Visualisasi Data, Dosen Pengampu Irfan Fadil.
+Folder ini berisi poster infografis A3 portrait (297 × 420 mm) dari proyek **Dashboard Stunting Balita Jawa Barat** — Kelompok 4, Mata Kuliah Visualisasi Data, Dosen Pengampu Irfan Fadil S.Kom., M.Kom.
 
 ## Isi folder
 
