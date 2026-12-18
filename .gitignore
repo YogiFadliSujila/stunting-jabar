@@ -21,3 +21,8 @@ apps/web/blob-report/
 Thumbs.db
 .idea/
 .vscode/
+
+# Referensi lokal & aset poster (tidak dipublikasikan)
+contoh-UI/
+poster/
+poster-alternatif/
