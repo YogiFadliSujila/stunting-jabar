@@ -13,7 +13,7 @@ async function openDashboard(page: Page) {
   await page.waitForTimeout(1800)
 }
 
-/** Cari batang biru ke-(targetYear-2014) pada canvas combo chart lalu klik tengahnya. */
+/** Cari batang biru ke-(targetYear-2015) pada canvas combo chart lalu klik tengahnya. */
 async function clickBlueBar(canvas: Locator, targetYear: number) {
   await canvas.scrollIntoViewIfNeeded()
   await canvas.page().waitForTimeout(300)
@@ -32,7 +32,7 @@ async function clickBlueBar(canvas: Locator, targetYear: number) {
         const g = img[i + 1]
         const b = img[i + 2]
         const a = img[i + 3]
-        // biru batang (termasuk 2014 muda dan 2024 gelap), bukan garis teal
+        // biru batang (tahun terpilih lebih pekat), bukan garis teal
         if (a > 50 && b > 120 && b > r + 35 && b > g + 15) columns[x] += 1
       }
     }
@@ -78,7 +78,7 @@ async function clickBlueBar(canvas: Locator, targetYear: number) {
       y: rect.top + ((top + bottom) / 2) * scaleY,
       clusters: clusters.length,
     }
-  }, targetYear - 2014)
+  }, targetYear - 2015)
   expect(target, `klik batang tahun ${targetYear}`).not.toBeNull()
   await canvas.page().mouse.click(target!.x, target!.y)
 }
@@ -164,15 +164,23 @@ test('tab Jumlah Balita default menampilkan combo bar + garis, klik batang mengg
   await expect(countTab).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByRole('heading', { name: 'Perkembangan jumlah balita stunting' })).toBeVisible()
   await page.waitForTimeout(700)
-  const insight = page.locator('.insight-strip').filter({ hasText: 'Total balita stunting 2024' }).first()
+  const trendCard = page.locator('.card').filter({ has: page.getByRole('heading', { name: 'Perkembangan jumlah balita stunting' }) }).first()
+  const insight = trendCard.locator('.insight-strip').first()
   await expect(insight).toBeVisible()
   await expect(insight).toContainText('152.048')
-  await expect(insight).toContainText('2014*')
-  await expect(insight).toContainText('2025†')
-  await expect(page.getByText('2014* (25 daerah valid)').first()).toBeVisible()
-  await expect(page.getByText('2025† (terpisah)').first()).toBeVisible()
+  await expect(insight).toContainText('Sepanjang 2015–2024')
+  await expect(insight).toContainText('336.139')
+  await expect(insight).toContainText('2016')
+  await expect(insight).toContainText('132.625')
+  await expect(insight).toContainText('2023')
+  await expect(insight).not.toContainText('2014')
+  await expect(insight).not.toContainText('2025')
+  await expect(insight).not.toContainText('terpisah')
+  await expect(trendCard.getByText('Jumlah balita 2015–2024').first()).toBeVisible()
+  await expect(trendCard.getByText('2014* (25 daerah valid)')).toHaveCount(0)
+  await expect(trendCard.getByText('2025† (terpisah)')).toHaveCount(0)
 
-  // klik batang biru tahun 2023 (indeks ke-9 dari 2014) → filter tahun global berubah
+  // klik batang biru tahun 2023 (indeks ke-8 dari 2015) → filter tahun global berubah
   const trendCanvas = page.locator('canvas').nth(3)
   await clickBlueBar(trendCanvas, 2023)
   await page.waitForTimeout(700)

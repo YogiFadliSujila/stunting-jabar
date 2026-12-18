@@ -7,17 +7,9 @@ import { useECharts } from '../lib/useECharts'
 import { ChartCard, EmptyState, SegmentedControl } from './ui'
 
 const SERIES_COLORS = ['#1f5a92', '#b4731f', '#77836b', '#8f2430', '#7c3aed', '#2a9d8f']
-const COUNT_YEARS = Array.from({ length: 12 }, (_, index) => 2014 + index)
+const COUNT_YEARS = Array.from({ length: 10 }, (_, index) => 2015 + index)
 const BAR_BLUE = '#1f5a92'
-const BAR_BLUE_LIGHT = '#9ecae1'
-const BAR_ORANGE = '#e8a467'
 const LINE_TEAL = '#0f6b66'
-
-function yearTick(year: number): string {
-  if (year === 2014) return '2014*'
-  if (year === 2025) return '2025†'
-  return String(year)
-}
 
 function hexAlpha(hex: string, alpha: number): string {
   const clean = hex.replace('#', '')
@@ -107,7 +99,6 @@ export function TrendChart({
       return {
         year: y,
         total: values.length ? values.reduce((total, value) => total + value, 0) : null,
-        nValid: values.length,
       }
     })
     const province = COUNT_YEARS.map((y) => getProvinceYear(dashboard, y)?.totalCount ?? null)
@@ -127,34 +118,22 @@ export function TrendChart({
       const provinceTotals = countData.province
       const barData = countData.yearly.map((entry) => {
         const isSelected = entry.year === year
-        const is2014 = entry.year === 2014
-        const is2025 = entry.year === 2025
-        const alpha = entry.year >= 2015 && entry.year <= 2024 ? (isSelected ? 1 : 0.5) : 1
-        const baseColor = is2014 ? BAR_BLUE_LIGHT : is2025 ? BAR_ORANGE : hexAlpha(BAR_BLUE, alpha)
-        const borderColor = isSelected ? '#182c2b' : is2014 ? '#2b6cb0' : is2025 ? '#b45309' : 'transparent'
-        const borderWidth = isSelected ? 2.2 : is2014 || is2025 ? 0.9 : 0
-        const decal = is2014
-          ? { symbol: 'rect', symbolSize: 1, color: 'rgba(31,90,146,0.35)', dashArrayX: [1, 0], dashArrayY: [2, 5], rotation: Math.PI / 4 }
-          : is2025
-            ? { symbol: 'rect', symbolSize: 1, color: 'rgba(180,83,9,0.38)', dashArrayX: [1, 0], dashArrayY: [2, 5], rotation: -Math.PI / 4 }
-            : undefined
         return {
           value: entry.total,
           year: entry.year,
           selectable: selectableSet.has(entry.year),
           itemStyle: {
-            color: baseColor,
-            borderColor,
-            borderWidth,
+            color: hexAlpha(BAR_BLUE, isSelected ? 1 : 0.5),
+            borderColor: isSelected ? '#182c2b' : 'transparent',
+            borderWidth: isSelected ? 2.2 : 0,
             borderRadius: [4, 4, 0, 0],
-            ...(decal ? { decal } : {}),
           },
           label: {
             show: entry.total !== null,
             position: 'top',
             distance: 4,
             formatter: () => (entry.total !== null ? fmtNumber(entry.total / 1000, 0) : ''),
-            color: isSelected ? '#182c2b' : is2014 || is2025 ? '#40504d' : '#6d7268',
+            color: isSelected ? '#182c2b' : '#6d7268',
             fontSize: compact && !fullscreen ? 7.6 : 9.5,
             fontWeight: isSelected ? 700 : 500,
             fontFamily: 'Inter Variable, Inter, sans-serif',
@@ -167,13 +146,13 @@ export function TrendChart({
         selectable: selectableSet.has(entry.year),
         symbolSize: entry.year === year ? (compact && !fullscreen ? 8 : 10) : compact && !fullscreen ? 5 : 6.5,
         itemStyle: {
-          color: entry.year === year ? '#182c2b' : entry.year === 2025 ? '#b45309' : LINE_TEAL,
+          color: entry.year === year ? '#182c2b' : LINE_TEAL,
           borderColor: '#ffffff',
           borderWidth: 1.2,
         },
       }))
-      const xLabels = years.map(yearTick)
-      const selectedLabel = yearTick(year)
+      const xLabels = years.map(String)
+      const selectedLabel = String(year)
       return {
         animationDuration: 320,
         grid: { left: 4, right: 12, top: 22, bottom: 4, containLabel: true },
@@ -192,11 +171,9 @@ export function TrendChart({
             if (!entry) return ''
             const row = (label: string, value: number | null, color: string) =>
               `<div style="display:flex;justify-content:space-between;gap:14px"><span><span style="display:inline-block;width:7px;height:7px;border-radius:2px;background:${color};margin-right:5px"></span>${label}</span><b>${fmtNumber(value, 0)}</b></div>`
-            const parts = [`<div style="font-weight:700;margin-bottom:4px">${yearTick(entry.year)}</div>`]
-            parts.push(row(filterActive ? `Total ${visibleRegions.length} wilayah terfilter` : 'Total 27 kab/kota', entry.total, entry.year === 2025 ? BAR_ORANGE : BAR_BLUE))
+            const parts = [`<div style="font-weight:700;margin-bottom:4px">${entry.year}</div>`]
+            parts.push(row(filterActive ? `Total ${visibleRegions.length} wilayah terfilter` : 'Total 27 kab/kota', entry.total, BAR_BLUE))
             if (filterActive) parts.push(row('Total provinsi (pembanding)', provinceTotals[COUNT_YEARS.indexOf(entry.year)], '#9ca3af'))
-            if (entry.year === 2014) parts.push(`<div style="margin-top:5px;font-size:9px;color:#6d7268">2014*: dua daerah di-flag; hanya ${entry.nValid} daerah valid.</div>`)
-            if (entry.year === 2025) parts.push(`<div style="margin-top:5px;font-size:9px;color:#6d7268">2025†: ditampilkan terpisah; prevalensi belum tersedia.</div>`)
             if (selectableSet.has(entry.year)) parts.push(`<div style="margin-top:5px;font-size:9px;color:#0f6b66">${entry.year === year ? 'Tahun terpilih' : 'Klik untuk memilih tahun ini'}</div>`)
             return parts.join('')
           },
@@ -441,7 +418,7 @@ export function TrendChart({
           ? undefined
           : tab === 'prevalence'
             ? 'Median 27 kab/kota (tidak terbobot) dan rata-rata, 2019–2024. Tahun 2025 belum memiliki prevalensi.'
-            : 'Batang = total balita stunting per tahun 2014–2025; garis = tren total wilayah. 2014*: 2 daerah di-flag (25 daerah valid); 2025†: ditampilkan terpisah. Klik batang 2019–2024 untuk mengganti tahun.'
+            : 'Batang = total balita stunting per tahun 2015–2024; garis = tren total wilayah. Klik batang 2019–2024 untuk mengganti tahun.'
       }
       actions={
         <SegmentedControl
@@ -460,13 +437,7 @@ export function TrendChart({
       {!showEmpty && tab === 'count' ? (
         <div className="mb-1 flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 text-[9px] text-muted">
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-[2px]" style={{ backgroundColor: BAR_BLUE }} /> 2015–2024
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-[2px] border border-[#2b6cb0] bg-[#9ecae1]" /> 2014* (25 daerah valid)
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-[2px] border border-[#b45309] bg-[#e8a467]" /> 2025† (terpisah)
+            <span className="h-2.5 w-2.5 rounded-[2px]" style={{ backgroundColor: BAR_BLUE }} /> Jumlah balita 2015–2024
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="h-2 w-2 rounded-full" style={{ backgroundColor: LINE_TEAL }} /> Tren total
@@ -493,7 +464,7 @@ export function TrendChart({
           {tab === 'count'
             ? filterActive
               ? `Batang dan garis teal = total ${visibleRegions.length} wilayah terfilter; garis putus-putus abu-abu = total provinsi. Tahun terpilih ${year}.`
-              : `Total 27 kab/kota; tahun terpilih ${year} disorot. Tahun 2025† hanya untuk jumlah dan belum dapat dibandingkan sebagai prevalensi.`
+              : `Total 27 kab/kota; tahun terpilih ${year} disorot.`
             : individualMode
               ? 'Garis putus-putus abu-abu = median provinsi; garis berwarna = wilayah terpilih.'
               : filterActive

@@ -68,7 +68,8 @@ describe('narasi KPI dan tren', () => {
     const result = insightTrend(dashboard, 2024, 'count', 'kota', allCodes)
     expect(result.body).toContain('28.894')
     expect(result.body).toContain('9 wilayah terfilter')
-    expect(result.body).toContain('2025')
+    expect(result.body).toContain('2015–2024')
+    expect(result.body).not.toContain('2025')
   })
 
   it('narasi tren prevalensi menyebut titik terendah 2023 dan kenaikan 2024', () => {
@@ -79,11 +80,17 @@ describe('narasi KPI dan tren', () => {
     expect(result.tone).toBe('warning')
   })
 
-  it('narasi tren jumlah menyebut 2025 ditampilkan terpisah', () => {
+  it('narasi tren jumlah memakai panel lengkap 2015–2024 tanpa 2014/2025', () => {
     const result = insightTrend(dashboard, 2024, 'count')
     expect(result.body).toContain('152.048')
-    expect(result.body).toContain('2025')
-    expect(result.body).toContain('terpisah')
+    expect(result.body).toContain('Sepanjang 2015–2024')
+    expect(result.body).toContain('336.139')
+    expect(result.body).toContain('2016')
+    expect(result.body).toContain('132.625')
+    expect(result.body).toContain('2023')
+    expect(result.body).not.toContain('2014')
+    expect(result.body).not.toContain('2025')
+    expect(result.body).not.toContain('terpisah')
   })
 })
 

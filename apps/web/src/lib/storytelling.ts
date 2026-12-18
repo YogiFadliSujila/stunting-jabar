@@ -329,11 +329,11 @@ export function insightTrend(
     return insight(headline, parts.filter(Boolean).join(' '), (deltaPrev ?? 0) > 0 ? 'warning' : (deltaPrev ?? 0) < 0 ? 'positive' : 'neutral')
   }
 
-  // tab === 'count': batang + garis tren total 2014–2025 untuk scope aktif
-  const countYears = Array.from({ length: 12 }, (_, index) => 2014 + index)
+  // tab === 'count': batang + garis tren total 2015–2024 untuk scope aktif
+  const countYears = Array.from({ length: 10 }, (_, index) => 2015 + index)
   const yearly = countYears.map((y) => {
     const values = sortedNumeric(recordsFor(y).map((record) => record.stuntingCount))
-    return { year: y, total: values.length ? sum(values) : null, nValid: values.length }
+    return { year: y, total: values.length ? sum(values) : null }
   })
   const at = (y: number) => yearly.find((row) => row.year === y) ?? null
   const currentEntry = at(year)
@@ -341,16 +341,10 @@ export function insightTrend(
   const cur = currentEntry?.total ?? null
   const prev = prevEntry?.total ?? null
   if (cur === null) return insight('Jumlah belum tersedia', `Total balita stunting ${year} belum tersedia untuk ${scopeLabel}.`, 'warning')
-  const lastSelectableYear = dashboard.meta.selectableYears[dashboard.meta.selectableYears.length - 1]
-  const lastEntry = at(lastSelectableYear)
-  const entry2025 = at(2025)
   const deltaPctPrev = prev !== null && prev > 0 ? ((cur - prev) / prev) * 100 : null
-  const delta2025 =
-    entry2025?.total !== null && entry2025?.total !== undefined && lastEntry?.total ? ((entry2025.total - lastEntry.total) / lastEntry.total) * 100 : null
-  const validThrough2024 = yearly.filter((row) => row.year <= 2024 && row.total !== null)
-  const peak = validThrough2024.reduce((best, row) => ((row.total ?? -Infinity) > (best.total ?? -Infinity) ? row : best), validThrough2024[0])
-  const trough = validThrough2024.reduce((worst, row) => ((row.total ?? Infinity) < (worst.total ?? Infinity) ? row : worst), validThrough2024[0])
-  const peakLabel = peak?.year === 2014 ? '2014*' : String(peak?.year)
+  const validRows = yearly.filter((row) => row.total !== null)
+  const peak = validRows.reduce((best, row) => ((row.total ?? -Infinity) > (best.total ?? -Infinity) ? row : best), validRows[0])
+  const trough = validRows.reduce((worst, row) => ((row.total ?? Infinity) < (worst.total ?? Infinity) ? row : worst), validRows[0])
   const headline =
     deltaPctPrev === null
       ? `Total balita stunting ${year}: ${fmtNumber(cur, 0)}`
@@ -358,10 +352,7 @@ export function insightTrend(
   const parts = [
     `Total balita stunting ${year} ${allScope ? '' : `(${scopeCount} wilayah terfilter) `}${fmtNumber(cur, 0)}${deltaPctPrev !== null && prevYear !== null ? ` (${formatSignedPct(deltaPctPrev)} vs ${prevYear})` : ''}.`,
     peak && trough
-      ? `Sepanjang 2014*–2024, total tertinggi ${fmtNumber(peak.total, 0)} pada ${peakLabel}${peak.year === 2014 ? ` (${peak.nValid} daerah valid)` : ''} dan terendah ${fmtNumber(trough.total, 0)} pada ${trough.year}.`
-      : '',
-    entry2025?.total !== null && entry2025?.total !== undefined && year === lastSelectableYear && delta2025 !== null
-      ? `Angka 2025† (${fmtNumber(entry2025.total, 0)}; ${formatSignedPct(delta2025)}) ditampilkan terpisah karena kualitas data belum merata dan prevalensi belum tersedia.`
+      ? `Sepanjang 2015–2024, total tertinggi ${fmtNumber(peak.total, 0)} pada ${peak.year} dan terendah ${fmtNumber(trough.total, 0)} pada ${trough.year}.`
       : '',
   ]
   return insight(headline, parts.filter(Boolean).join(' '), (deltaPctPrev ?? 0) > 0 ? 'warning' : (deltaPctPrev ?? 0) < 0 ? 'positive' : 'neutral')
