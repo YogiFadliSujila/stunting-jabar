@@ -19,7 +19,7 @@ const MODE_META: Record<MapMode, { label: string; title: string; subtitle: strin
     subtitle: 'Persentase balita stunting pada tahun terpilih; kelas warna tetap 0–22% agar perbandingan antar tahun konsisten.',
   },
   count: {
-    label: 'Jumlah balita',
+    label: 'Jumlah Balita',
     title: 'Peta beban balita stunting',
     subtitle: 'Jumlah absolut balita stunting; dipengaruhi ukuran wilayah, sehingga dibaca bersama prevalensi.',
   },
@@ -114,7 +114,6 @@ export function StuntingMap({
   onModeChange,
   onSelectRegion,
   activeCode,
-  flagLabels,
   insight,
   compact = false,
   onExpand,
@@ -131,7 +130,6 @@ export function StuntingMap({
   onModeChange: (mode: MapMode) => void
   onSelectRegion: (code: string) => void
   activeCode: string | null
-  flagLabels: Record<string, string>
   insight: Insight
   compact?: boolean
   onExpand?: () => void
@@ -235,7 +233,6 @@ export function StuntingMap({
           if (!data?.record) return ''
           const record = data.record
           const region = regionByCode.get(record.code)
-          const flags = record.flags.slice(0, 3).map((flag) => flagLabels[flag] ?? flag)
           const prev = prevByCode.get(record.code)
           let main = '—'
           let secondary = ''
@@ -263,11 +260,6 @@ export function StuntingMap({
             <div style="margin-top:6px;font-size:19px;font-weight:700;letter-spacing:-0.02em">${main}</div>
             <div style="margin-top:1px;font-size:10px;color:#6d7268">${secondary}${mode === 'priority' && data.isPriority ? ' · <b style="color:#8f2430">Prioritas</b>' : ''}</div>
             ${data.isVisible === false ? '<div style="margin-top:4px;font-size:9.5px;color:#6d7268">Di luar filter wilayah</div>' : ''}
-            ${
-              flags.length
-                ? `<div style="margin-top:6px;font-size:9.5px;color:#b4731f;line-height:1.45">⚠ ${flags.join(' · ')}</div>`
-                : ''
-            }
             <div style="margin-top:7px;padding-top:6px;border-top:1px solid #e9e2d6;font-size:9px;color:#6d7268">Klik untuk profil wilayah</div>
           </div>`
         },
@@ -334,7 +326,7 @@ export function StuntingMap({
           : []),
       ],
     }
-  }, [ready, records, mode, year, previousYear, activeCode, regionByCode, visibleCodes, thresholds, countMax, flagLabels, prevByCode, previousRecords])
+  }, [ready, records, mode, year, previousYear, activeCode, regionByCode, visibleCodes, thresholds, countMax, prevByCode, previousRecords])
 
   const { containerRef } = useECharts(option, (event) => {
     const code = event.data?.code

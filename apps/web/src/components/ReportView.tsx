@@ -323,7 +323,6 @@ export function ReportView({
               onModeChange={onMapModeChange}
               onSelectRegion={onSelectRegion}
               activeCode={activeCode}
-              flagLabels={dashboard.quality.flagLabels}
               insight={insights.map}
             />
             <RankingChart

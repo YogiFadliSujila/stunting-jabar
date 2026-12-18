@@ -107,21 +107,44 @@ test('compact dashboard renders identity, KPI final, 8 chart canvases, glossary,
   // 8 chart = 8 canvas (peta, ranking, kuadran, tren, scatter, perubahan, heatmap, korelasi)
   await expect(page.locator('canvas')).toHaveCount(8)
 
-  // Insight naratif tampil di setiap chart
+  // Default "Jumlah Balita" pada chart yang relevan
+  await expect(page.getByRole('button', { name: /Jenis data pada peta: Jumlah Balita/i })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Perkembangan jumlah balita stunting' })).toBeVisible()
+  await expect(page.getByText('Peringkat jumlah balita').first()).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Jumlah Balita', exact: true })).toHaveAttribute('aria-pressed', 'true')
+
+  // Kuadran prioritas: tanpa chip label kuadran; warna mengikuti kuadran (legenda 4 kategori)
+  const quadrantCard = page.locator('.card').filter({ has: page.getByRole('heading', { name: 'Prioritas penanganan' }) }).first()
+  for (const label of ['Prioritas', 'Prevalensi tinggi', 'Beban tinggi', 'Lebih rendah']) {
+    await expect(quadrantCard.getByText(label, { exact: true })).toBeVisible()
+  }
+  await expect(quadrantCard.getByText('Kabupaten', { exact: true })).toHaveCount(0)
+  await expect(quadrantCard.getByText('Kota', { exact: true })).toHaveCount(0)
+  const quadrantChips = await quadrantCard.evaluate((element) => {
+    const banned = ['Prevalensi tinggi beban tinggi', 'Prevalensi tinggi beban rendah', 'Prevalensi rendah beban rendah']
+    return Array.from(element.querySelectorAll('span, div'))
+      .map((node) => (node.textContent ?? '').replace(/\s+/g, ' ').trim())
+      .filter((text) => banned.includes(text))
+  })
+  expect(quadrantChips).toEqual([])
+
+  // Insight naratif tampil di setiap chart (default mengikuti Jumlah Balita)
   const insights = page.locator('.insight-strip')
   await expect(insights).toHaveCount(8)
-  await expect(insights.filter({ hasText: 'Kota Tasikmalaya mencatat prevalensi tertinggi' })).toHaveCount(1)
+  await expect(insights.filter({ hasText: 'Lima daerah dengan beban terbesar' })).toHaveCount(1)
+  await expect(insights.filter({ hasText: 'jauh di atas' })).toHaveCount(1)
+  await expect(insights.filter({ hasText: 'Total balita stunting 2024' })).toHaveCount(1)
   await expect(insights.filter({ hasText: 'Sepanjang 2019–2024, 6 daerah naik' })).toHaveCount(1)
   await expect(insights.filter({ hasText: 'Kuadran kanan-atas memuat 10 daerah' })).toHaveCount(1)
   await expect(insights.filter({ hasText: 'BBLR berasosiasi positif lemah' })).toHaveCount(1)
-  await expect(insights.filter({ hasText: '3 daerah di atas 10%' })).toHaveCount(1)
 
   expect(consoleErrors).toEqual([])
 })
 
 test('map mode switch and year filter update narrative insight', async ({ page }) => {
   await openDashboard(page)
-  await page.getByRole('button', { name: /Jenis data pada peta: Prevalensi/i }).click()
+  // default Jumlah Balita → ganti ke Prioritas
+  await page.getByRole('button', { name: /Jenis data pada peta: Jumlah Balita/i }).click()
   await page.getByRole('option', { name: 'Prioritas' }).click()
   await expect(page.locator('.insight-strip').filter({ hasText: '10 dari 27 kab/kota berada di kuadran prioritas' })).toHaveCount(1)
   await expect(page.locator('.insight-strip').filter({ hasText: '21.806' }).first()).toBeVisible()
@@ -131,15 +154,16 @@ test('map mode switch and year filter update narrative insight', async ({ page }
   await page.getByRole('option', { name: '2023', exact: true }).click()
   await page.waitForTimeout(500)
   await expect(page.getByText('3,40%', { exact: true }).first()).toBeVisible()
-  await expect(page.locator('.insight-strip').filter({ hasText: '3,40%' }).first()).toBeVisible()
+  await expect(page.locator('.insight-strip').filter({ hasText: 'Total balita stunting 2023' }).first()).toBeVisible()
   expect(consoleErrors).toEqual([])
 })
 
-test('tab Jumlah menampilkan combo bar + garis, klik batang mengganti tahun, dan insight mengikuti scope', async ({ page }) => {
+test('tab Jumlah Balita default menampilkan combo bar + garis, klik batang mengganti tahun, dan insight mengikuti scope', async ({ page }) => {
   await openDashboard(page)
-  await page.getByRole('button', { name: 'Jumlah', exact: true }).click()
-  await page.waitForTimeout(900)
+  const countTab = page.getByRole('button', { name: 'Jumlah Balita', exact: true })
+  await expect(countTab).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByRole('heading', { name: 'Perkembangan jumlah balita stunting' })).toBeVisible()
+  await page.waitForTimeout(700)
   const insight = page.locator('.insight-strip').filter({ hasText: 'Total balita stunting 2024' }).first()
   await expect(insight).toBeVisible()
   await expect(insight).toContainText('152.048')
@@ -155,6 +179,11 @@ test('tab Jumlah menampilkan combo bar + garis, klik batang mengganti tahun, dan
   await expect(page.getByRole('button', { name: /^Tahun: 2023$/i })).toBeVisible()
   await expect(page.locator('.insight-strip').filter({ hasText: 'Total balita stunting 2023' }).first()).toBeVisible()
   await expect(page.getByText('3,40%', { exact: true }).first()).toBeVisible()
+  // tab Persentase tetap dapat dipilih manual
+  await page.getByRole('button', { name: 'Persentase', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Perkembangan angka stunting' })).toBeVisible()
+  await page.getByRole('button', { name: 'Jumlah Balita', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Perkembangan jumlah balita stunting' })).toBeVisible()
   expect(consoleErrors).toEqual([])
 })
 
@@ -205,7 +234,7 @@ test('filter tipe wilayah & checkbox memperbarui semua KPI dan insight', async (
   await expect(page.getByText('7.836', { exact: false }).first()).toBeVisible()
   await expect(page.getByText('223 unit').first()).toBeVisible()
   await expect(page.getByText('2 dari 9', { exact: false }).first()).toBeVisible()
-  await expect(page.locator('.insight-strip').filter({ hasText: '9 daerah' }).first()).toBeVisible()
+  await expect(page.locator('.insight-strip').filter({ hasText: '9 wilayah terfilter' }).first()).toBeVisible()
 
   // reset → kembali 27 wilayah
   await page.getByTitle('Reset filter').click()
@@ -238,6 +267,7 @@ test('mobile layout has no horizontal overflow and filter panel works', async ({
   await page.getByRole('button', { name: 'Tahun: 2024' }).click()
   await page.getByRole('option', { name: '2023', exact: true }).click()
   await page.waitForTimeout(500)
-  await expect(page.locator('.insight-strip').filter({ hasText: '3,40%' }).first()).toBeVisible()
+  await expect(page.locator('.insight-strip').filter({ hasText: 'Total balita stunting 2023' }).first()).toBeVisible()
+  await expect(page.getByText('3,40%', { exact: true }).first()).toBeVisible()
   expect(consoleErrors).toEqual([])
 })

@@ -51,7 +51,7 @@ export function TrendChart({
   fullscreen?: boolean
   onExpand?: () => void
 }) {
-  const [tab, setTab] = useState<TrendTab>('prevalence')
+  const [tab, setTab] = useState<TrendTab>('count')
   const prevalenceYears = dashboard.meta.selectableYears
   const selectableSet = useMemo(() => new Set(prevalenceYears), [prevalenceYears])
 
@@ -449,7 +449,7 @@ export function TrendChart({
           label="Metrik tren"
           options={[
             { value: 'prevalence', label: 'Persentase' },
-            { value: 'count', label: 'Jumlah' },
+            { value: 'count', label: 'Jumlah Balita' },
           ]}
           onChange={(value) => setTab(value as TrendTab)}
           size="sm"

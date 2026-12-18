@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react'
 import type { EChartsCoreOption } from 'echarts/core'
 import type { Insight, Region, StuntingRecord } from '../lib/types'
-import { JENIS_COLORS } from '../lib/colors'
 import {
   QUADRANTS,
   formatFieldValue,
@@ -106,10 +105,9 @@ export function QuadrantChart({
           if (!point) return ''
           const q = QUADRANTS[point.quadrant]
           const jenisLabel = point.type === 'kota' ? 'Kota' : 'Kabupaten'
-          const jenisColor = JENIS_COLORS[point.type]
           return `<div style="display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:4px">
               <span style="font-weight:700">${point.name}</span>
-              <span style="display:inline-flex;align-items:center;gap:4px;font-size:9px;color:#6d7268"><span style="width:7px;height:7px;border-radius:999px;background:${jenisColor};display:inline-block"></span>${jenisLabel}</span>
+              <span style="font-size:9px;color:#6d7268">${jenisLabel}</span>
             </div>
             <div style="font-size:15px;font-weight:700">${fmtPct(point.prevalence, 2)}</div>
             <div style="font-size:10px;color:#6d7268">${fmtNumber(point.count, 0)} balita stunting</div>
@@ -203,9 +201,9 @@ export function QuadrantChart({
               value: [point.prevalence, point.count],
               quadrant: point.quadrant,
               itemStyle: {
-                color: JENIS_COLORS[point.type],
-                borderColor: activeCode === point.code ? '#182c2b' : isPriority ? '#182c2b' : '#ffffff',
-                borderWidth: activeCode === point.code ? 2.2 : isPriority ? 1.1 : 0.9,
+                color: QUADRANTS[point.quadrant].color,
+                borderColor: activeCode === point.code ? '#182c2b' : '#ffffff',
+                borderWidth: activeCode === point.code ? 2.2 : 0.9,
                 opacity: 0.94,
               },
               label: {
@@ -248,11 +246,7 @@ export function QuadrantChart({
     if (typeof code === 'string') onSelectRegion(code)
   })
 
-  const chipBase =
-    'pointer-events-none absolute max-w-[42%] rounded-md border px-1.5 py-1 text-[7.4px] font-medium leading-[1.25] 2xl:text-[8.5px]'
-  const neutralChip = 'border-line-soft bg-white/80 text-ink-soft'
-  const warmChip = 'border-amber/35 bg-amber-soft/70 text-ink'
-  const caption = `Garis putus-putus = median 27 kab/kota (prevalensi ${fmtPct(thresholds.medianPrevalence, 2)}%; jumlah ${fmtNumber(thresholds.medianCount, 0)}). Kuadran kanan-atas (${priorityCount} daerah) diberi label prioritas.`
+  const caption = `Garis putus-putus = median 27 kab/kota (prevalensi ${fmtPct(thresholds.medianPrevalence, 2)}%; jumlah ${fmtNumber(thresholds.medianCount, 0)}). Warna titik mengikuti kuadran prioritas; kuadran kanan-atas (${priorityCount} daerah) diberi label prioritas.`
 
   return (
     <ChartCard
@@ -264,7 +258,7 @@ export function QuadrantChart({
       subtitle={
         compact
           ? undefined
-          : `Kuadran prioritas: prevalensi vs beban absolut stunting, ${year}. Warna titik mengikuti jenis wilayah; label hanya untuk daerah prioritas (di atas median provinsi).`
+          : `Kuadran prioritas: prevalensi vs beban absolut stunting, ${year}. Warna titik mengikuti kuadran prioritas; label hanya untuk daerah prioritas (di atas median provinsi).`
       }
       caption={compact ? undefined : caption}
       actions={
@@ -284,10 +278,10 @@ export function QuadrantChart({
       <div className="mb-1.5 flex shrink-0 flex-wrap items-center justify-between gap-x-2 gap-y-1">
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
           <LegendDots
-            items={[
-              { label: 'Kabupaten', color: JENIS_COLORS.kabupaten },
-              { label: 'Kota', color: JENIS_COLORS.kota },
-            ]}
+            items={(Object.keys(QUADRANTS) as QuadrantKey[]).map((key) => ({
+              label: QUADRANTS[key].label,
+              color: QUADRANTS[key].color,
+            }))}
             className="gap-x-2.5 gap-y-1 text-[9px] 2xl:text-[10px]"
           />
           <span className="hidden items-center gap-1 text-[9px] text-muted sm:inline-flex">
@@ -312,28 +306,6 @@ export function QuadrantChart({
             role="img"
             aria-label={`Kuadran prioritas ${year}`}
           />
-          <div className="pointer-events-none absolute inset-0">
-            <span className={cn(chipBase, neutralChip, 'left-[46px] top-1.5')}>
-              Prevalensi rendah
-              <br />
-              beban tinggi
-            </span>
-            <span className={cn(chipBase, warmChip, 'right-2 top-1.5 text-right')}>
-              Prevalensi tinggi
-              <br />
-              beban tinggi
-            </span>
-            <span className={cn(chipBase, neutralChip, 'bottom-[30px] left-[46px]')}>
-              Prevalensi rendah
-              <br />
-              beban rendah
-            </span>
-            <span className={cn(chipBase, neutralChip, 'bottom-[30px] right-2 text-right')}>
-              Prevalensi tinggi
-              <br />
-              beban rendah
-            </span>
-          </div>
         </div>
       ) : (
         <EmptyState title="Data kuadran belum tersedia" body="Tidak ada daerah dengan prevalensi dan jumlah balita stunting yang valid pada filter ini." />

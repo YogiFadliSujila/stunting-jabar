@@ -241,7 +241,6 @@ export function CompactDashboard({
                 onModeChange={onMapModeChange}
                 onSelectRegion={handleSelectRegion}
                 activeCode={activeCode}
-                flagLabels={dashboard.quality.flagLabels}
                 insight={insights.map}
                 compact
                 onExpand={() => setExpanded('map')}
@@ -396,7 +395,6 @@ export function CompactDashboard({
                     onModeChange={onMapModeChange}
                     onSelectRegion={handleSelectRegion}
                     activeCode={activeCode}
-                    flagLabels={dashboard.quality.flagLabels}
                     insight={insights.map}
                     compact
                     fullscreen

@@ -13,7 +13,7 @@ export default function App() {
   const [areaType, setAreaType] = useState<'all' | AreaType>('all')
   const [selectedCodes, setSelectedCodes] = useState<Set<string>>(() => new Set(dashboard.regions.map((region) => region.code)))
   const [determinant, setDeterminant] = useState<DeterminantKey>(dashboard.meta.defaultDeterminant)
-  const [mapMode, setMapMode] = useState<MapMode>('prevalence')
+  const [mapMode, setMapMode] = useState<MapMode>('count')
   const [selectedRegion, setSelectedRegion] = useState<string | null>(null)
   const [geo, setGeo] = useState<GeoCollection | null>(null)
   const [geoError, setGeoError] = useState(false)
@@ -74,7 +74,7 @@ export default function App() {
 
   const handleYearChange = useCallback((next: number) => {
     setYear(next)
-    if (next <= 2019) setMapMode((previous) => (previous === 'change' ? 'prevalence' : previous))
+    if (next <= 2019) setMapMode((previous) => (previous === 'change' ? 'count' : previous))
   }, [])
 
   const handleReset = useCallback(() => {
@@ -82,7 +82,7 @@ export default function App() {
     setAreaType('all')
     setSelectedCodes(new Set(dashboard.regions.map((region) => region.code)))
     setDeterminant(dashboard.meta.defaultDeterminant)
-    setMapMode('prevalence')
+    setMapMode('count')
     setSelectedRegion(null)
   }, [dashboard])
 
